@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFDF8" />
+  <title>DOGEWIN — 1v1 40 HP Dice Duel on DogeOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #111; --paper: #FFFDF8; --yellow: #FFD23F; --mint: #5BE3A8; --coral: #FF6B6B; --sky: #8CC8FF; --muted: #6B7280;
+      --line: 2.5px solid #111; --ease: cubic-bezier(.22,1,.36,1);
+      --gold-soft: #FFF1B8; --text-primary: #111; --text-secondary: #4B5563;
+      --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; scrollbar-width: thin; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--paper); }
+    body { font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: var(--ink); line-height: 1.4; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+      background-color: var(--paper); background-image: radial-gradient(rgba(17,17,17,.1) 1.2px, transparent 1.5px); background-size: 20px 20px; }
+    button { font-family: inherit; color: inherit; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .hidden { display: none !important; }
+    ::selection { background: var(--yellow); }
+    button:focus-visible, [role="button"]:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+
+    @keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+    @keyframes floatTilt { 0%,100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-9px) rotate(calc(var(--r) + 7deg)); } }
+    @keyframes twinkle { 0%,100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.2) rotate(30deg); opacity: 1; } }
+    @keyframes ring { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.55); opacity: 0; } }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(91,227,168,.7); } 100% { box-shadow: 0 0 0 8px rgba(91,227,168,0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes stripes { to { background-position: 23px 0; } }
+    @keyframes crit { 50% { filter: brightness(1.15); } }
+    @keyframes pip { from { transform: scale(0); } 70% { transform: scale(1.3); } to { transform: scale(1); } }
+    @keyframes hit { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px) rotate(-1deg); } 60% { transform: translateX(6px) rotate(1deg); } }
+    @keyframes tumble { 0%,50%,100% { transform: rotate(0) scale(1.04); } 25% { transform: rotate(-16deg) scale(1.1) translateY(-6px); } 75% { transform: rotate(16deg) scale(1.1) translateY(-6px); } }
+    @keyframes winner { 0%,100% { transform: translateY(0) rotate(-3deg) scale(1); } 50% { transform: translateY(-6px) rotate(3deg) scale(1.08); } }
+    @keyframes dmg { 0% { opacity: 1; transform: translateY(6px) scale(.8); } 60% { opacity: 1; transform: translateY(-12px) scale(1.25); } 100% { opacity: 0; transform: translateY(-26px); } }
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0) rotate(0) scale(1.06); }
+      20% { transform: translate(-3px, 2px) rotate(-9deg) scale(1.06); }
+      40% { transform: translate(3px, -3px) rotate(8deg) scale(1.06); }
+      60% { transform: translate(-2px, -2px) rotate(-7deg) scale(1.06); }
+      80% { transform: translate(3px, 3px) rotate(9deg) scale(1.06); }
+    }
+    @keyframes stampCenter {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(1.5) rotate(-8deg); }
+      to { opacity: 1; transform: translate(-50%, -50%) rotate(-1deg); }
+    }
+    @keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-8deg); } to { opacity: 1; transform: rotate(-1deg); } }
+
+    .shell { width: 100%; max-width: 540px; margin: 0 auto; padding: 0 14px; }
+
+    /* ---------- Chunky buttons ---------- */
+    .btn-connect, .btn-deposit-mini, .btn-strip-deposit, .btn-rematch, .btn-back-lobby, .btn-primary-large, .pf-link, .link-back, .btn-cancel-queue, .preset-chip, .verify-btn, .icon-btn {
+      border: var(--line); background: #fff; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--ink); transition: transform .15s var(--ease), box-shadow .15s var(--ease), background .15s;
+    }
+    .btn-connect:hover, .btn-deposit-mini:hover, .btn-strip-deposit:hover, .btn-rematch:hover:not(:disabled), .btn-back-lobby:hover, .btn-primary-large:hover, .pf-link:hover, .link-back:hover, .btn-cancel-queue:hover, .preset-chip:hover, .verify-btn:hover, .icon-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+    .btn-connect:active, .btn-deposit-mini:active, .btn-strip-deposit:active, .btn-rematch:active, .btn-back-lobby:active, .btn-primary-large:active, .pf-link:active, .link-back:active, .btn-cancel-queue:active, .preset-chip:active, .verify-btn:active, .icon-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+    .btn-connect, .btn-deposit-mini, .btn-rematch, .btn-primary-large { background: var(--yellow); }
+    .btn-connect { padding: 10px 18px; border-radius: 14px; font-size: 14px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .btn-deposit-mini { padding: 9px 12px; border-radius: 12px; font-size: 12.5px; white-space: nowrap; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; }
+    .btn-strip-deposit { padding: 9px 12px; border-radius: 12px; font-size: 12px; background: #fff; white-space: nowrap; }
+    .btn-primary-large { width: 100%; padding: 15px 20px; border-radius: 16px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-back-lobby, .btn-rematch { padding: 13px 14px; border-radius: 14px; font-size: 14px; }
+    .btn-rematch:disabled { opacity: .55; cursor: not-allowed; box-shadow: 0 0 0 var(--ink); transform: translateY(3px); }
+    .btn-cancel-queue { margin-top: 16px; padding: 10px 18px; border-radius: 12px; font-size: 13px; }
+    .link-back, .pf-link, .verify-btn { padding: 6px 12px; border-radius: 999px; font-size: 12px; box-shadow: 0 2px 0 var(--ink); }
+    .pf-link { background: var(--sky); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .verify-btn { background: var(--yellow); font-size: 11px; padding: 4px 9px; flex-shrink: 0; }
+    .preset-chip { flex: 1; padding: 8px 6px; border-radius: 12px; font-size: 12.5px; }
+
+    /* ---------- Top bar ---------- */
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: calc(14px + var(--st)) 0 10px; animation: pop .6s var(--ease) backwards; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .logo { width: 46px; height: 46px; border-radius: 15px; background: var(--yellow); border: var(--line); box-shadow: 3px 3px 0 var(--ink); transform: rotate(-6deg); display: grid; place-items: center; flex-shrink: 0; transition: transform .3s var(--ease); }
+    .brand:hover .logo { transform: rotate(5deg) scale(1.08); }
+    .wordmark h1 { font-size: 26px; font-weight: 800; letter-spacing: -.04em; line-height: .95; }
+    .sub { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+    .network-tag { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; background: var(--ink); color: var(--yellow); padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: .04em; }
+    .sub p { font-size: 11px; font-weight: 600; color: var(--muted); display: none; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .wallet-cluster { display: flex; align-items: center; gap: 7px; }
+    .wallet-pill { display: flex; align-items: center; gap: 8px; background: #fff; border: var(--line); border-radius: 14px; padding: 7px 11px; cursor: pointer; box-shadow: 0 3px 0 var(--ink); transition: transform .15s var(--ease), box-shadow .15s; }
+    .wallet-pill:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+    .wallet-balance { font-size: 13px; font-weight: 700; }
+    .wallet-divider { width: 2px; height: 14px; background: var(--ink); opacity: .2; }
+    .wallet-addr { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); border: 1.5px solid var(--ink); display: inline-block; animation: pulse 1.8s infinite; }
+
+    /* ---------- Tilted live band ---------- */
+    .band-wrap { overflow: hidden; padding: 8px 0 6px; }
+    .band { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; background: var(--ink); color: var(--yellow); font-size: 12px; font-weight: 700; padding: 9px 14px; margin: 0 -12px; transform: rotate(-1.4deg); animation: pop .7s var(--ease) .1s backwards; }
+    .band strong { color: #fff; }
+    .live-left { display: flex; align-items: center; gap: 8px; }
+    .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); animation: pulse 1.8s infinite; }
+    .band .sep { opacity: .6; }
+
+    /* ---------- Board layout ---------- */
+    .board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 14px 0 28px; }
+    .center, .left, .right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .center { animation: pop .7s var(--ease) .12s backwards; } .left { animation: pop .7s var(--ease) .2s backwards; } .right { animation: pop .7s var(--ease) .28s backwards; }
+
+    .wallet-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: var(--mint); border: var(--line); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); }
+    .wallet-bar .lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; display: block; }
+    .wallet-bar .bal { font-size: 14px; font-weight: 700; }
+
+    .arena { position: relative; background: #fff; border: var(--line); border-radius: 30px; box-shadow: 6px 6px 0 var(--ink); padding: 20px 16px 22px; overflow: hidden; }
+    #viewLobbyStart:not(.hidden), #viewBetSelect:not(.hidden), #viewQueue:not(.hidden), #viewDuel:not(.hidden) { animation: viewIn .45s var(--ease) both; }
+
+    /* ---------- Lobby ---------- */
+    .lobby { text-align: center; }
+    .hero-stage { position: relative; height: 196px; margin: 0 auto 8px; max-width: 320px; }
+    .blob { position: absolute; left: 50%; top: 50%; width: 176px; height: 176px; margin: -88px 0 0 -88px; border-radius: 50%; background: var(--yellow); border: var(--line); box-shadow: 5px 5px 0 var(--ink); }
+    .hd { position: absolute; width: 72px; height: 72px; border-radius: 22%; border: 3px solid var(--ink); background-color: #fff; box-shadow: 3px 5px 0 var(--ink); animation: floatTilt 4.2s ease-in-out infinite; }
+    .hd.a { left: 8%; top: 6%; --r: -14deg; background-image: radial-gradient(circle at 26% 26%, #111 9%, transparent 10%), radial-gradient(circle at 74% 26%, #111 9%, transparent 10%), radial-gradient(circle at 50% 50%, #111 9%, transparent 10%), radial-gradient(circle at 26% 74%, #111 9%, transparent 10%), radial-gradient(circle at 74% 74%, #111 9%, transparent 10%); }
+    .hd.b { right: 6%; top: 30%; width: 84px; height: 84px; --r: 12deg; animation-delay: -1.4s; background-color: var(--mint); background-image: radial-gradient(circle at 26% 26%, #111 9%, transparent 10%), radial-gradient(circle at 50% 50%, #111 9%, transparent 10%), radial-gradient(circle at 74% 74%, #111 9%, transparent 10%); }
+    .hd.c { left: 26%; bottom: 0; width: 60px; height: 60px; --r: -6deg; animation-delay: -2.4s; background-color: var(--coral); background-image: radial-gradient(circle at 28% 24%, #111 9%, transparent 10%), radial-gradient(circle at 28% 50%, #111 9%, transparent 10%), radial-gradient(circle at 28% 76%, #111 9%, transparent 10%), radial-gradient(circle at 72% 24%, #111 9%, transparent 10%), radial-gradient(circle at 72% 50%, #111 9%, transparent 10%), radial-gradient(circle at 72% 76%, #111 9%, transparent 10%); }
+    .spark { position: absolute; font-size: 22px; animation: twinkle 2.4s ease-in-out infinite; } .spark.s1 { left: 2%; bottom: 22%; } .spark.s2 { right: 18%; top: 2%; animation-delay: -1.2s; } .spark.s3 { right: 2%; bottom: 8%; font-size: 16px; animation-delay: -.6s; }
+    .lobby h2 { font-size: clamp(30px, 9vw, 42px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin-bottom: 12px; }
+    .lobby mark { display: inline-block; margin-top: 6px; background: var(--yellow); border: var(--line); border-radius: 12px; padding: 0 .2em; transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--ink); }
+    .lobby p { font-size: 13.5px; color: var(--text-secondary); max-width: 340px; margin: 0 auto 8px; }
+    .play-wrap { display: grid; place-items: center; padding: 20px 0 8px; }
+    .play-btn { position: relative; width: 124px; height: 124px; border-radius: 50%; border: var(--line); background: var(--coral); color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; box-shadow: 0 7px 0 var(--ink); transition: transform .15s var(--ease), box-shadow .15s; }
+    .play-btn::before, .play-btn::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2.5px solid var(--coral); pointer-events: none; animation: ring 2.4s ease-out infinite; }
+    .play-btn::after { animation-delay: 1.2s; }
+    .play-btn:hover { transform: translateY(-3px) rotate(-3deg); box-shadow: 0 10px 0 var(--ink); }
+    .play-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
+
+    /* ---------- Tables as tickets ---------- */
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .sec-head h3 { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+    .bet-grid { display: flex; flex-direction: column; gap: 16px; }
+    .bet-card { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border: var(--line); border-radius: 22px; cursor: pointer; transition: transform .18s var(--ease), box-shadow .18s var(--ease), background .2s; }
+    .bet-card::after { content: "→"; font-size: 24px; font-weight: 800; flex-shrink: 0; }
+    .bet-card.available { background: var(--yellow); box-shadow: 5px 5px 0 var(--ink); }
+    .bet-card.available:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+    .bet-card.available:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+    .bet-card.unavailable { background: #fff; border-style: dashed; color: var(--muted); }
+    .bet-card.unavailable:hover { background: #FAF7EE; transform: translateY(-2px); }
+    .bet-l { min-width: 0; } .bet-r { margin-left: auto; text-align: right; min-width: 0; }
+    .bet-amount { font-size: clamp(26px, 8vw, 34px); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+    .bet-payout { font-size: 12px; font-weight: 700; margin-top: 6px; }
+    .bet-status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; }
+    .bet-card.available .bet-status-pill { background: var(--ink); color: var(--yellow); }
+    .bet-card.unavailable .bet-status-pill { background: #EEEAE0; color: var(--muted); }
+    .bet-subnote { font-size: 11px; font-weight: 600; margin-top: 7px; opacity: .8; }
+    .queue { text-align: center; padding: 26px 8px; }
+    .spinner { width: 54px; height: 54px; margin: 0 auto 16px; border-radius: 50%; border: 5px solid var(--ink); border-top-color: var(--yellow); border-right-color: var(--mint); animation: spin .8s linear infinite; }
+
+    /* ---------- Duel: vertical arena ---------- */
+    #duelRoundText { display: none; }
+    .duel-top { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 14px; }
+    .chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); }
+    .chip.gold { background: var(--yellow); }
+    .fighter { position: relative; border: var(--line); border-radius: 20px; padding: 10px 12px 12px; box-shadow: 3px 3px 0 var(--ink); transition: background .2s; }
+    .fighter.opp { background: #FFF1F1; } .fighter.you { background: #EBFBF3; }
+    .fighter.hit { background: #FFD3D3; animation: hit .34s ease; }
+    .f-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .f-id { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 11.5px; font-weight: 700; }
+    .f-id .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 15px; background: var(--yellow); flex-shrink: 0; } .opp .avatar { background: var(--sky); }
+    .tag { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--ink); color: var(--yellow); }
+    .dmg-float { position: absolute; top: 4px; right: 50%; font-size: 17px; font-weight: 800; color: var(--coral); -webkit-text-stroke: 1px var(--ink); opacity: 0; pointer-events: none; z-index: 3; }
+    .dmg-float.show { animation: dmg .9s ease forwards; }
+    .hp-numeric { display: flex; align-items: baseline; gap: 4px; font-size: 21px; font-weight: 700; flex-shrink: 0; }
+    .hp-numeric.negative { color: var(--coral); }
+    .hp-numeric .max { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .hp-track { height: 18px; border: var(--line); border-radius: 999px; background: #fff; overflow: hidden; }
+    .hp-fill { height: 100%; width: 100%; border-right: var(--line); background-color: var(--mint); background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.4) 0 8px, transparent 8px 16px); animation: stripes 1.2s linear infinite; transition: width .38s var(--ease), background-color .25s; }
+    .hp-fill.warning { background-color: var(--yellow); }
+    .hp-fill.critical { background-color: var(--coral); animation: stripes .5s linear infinite, crit .9s ease-in-out infinite; }
+    .mat { position: relative; margin: 14px 0; padding: 16px 10px; display: grid; grid-template-columns: 1fr 1fr; row-gap: 4px; border: var(--line); border-radius: 26px; background-color: #DDF8EA; background-image: radial-gradient(rgba(17,17,17,.16) 1.3px, transparent 1.6px); background-size: 14px 14px; }
+    .dice-slot { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+    .dice-slot.o { grid-column: 2; grid-row: 1; } .dice-slot.p { grid-column: 1; grid-row: 2; }
+    .die-cube { --die: clamp(64px, 21vw, 88px); width: var(--die); height: var(--die); background: #fff; border: 3px solid var(--ink); border-radius: 22%; padding: calc(var(--die) * .14); gap: calc(var(--die) * .06); display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); box-shadow: 0 6px 0 var(--ink); }
+    .die-cube.winner-die { animation: winner 1.3s ease-in-out infinite; background: var(--yellow); }
+    .die-cube.rolling, .die-cube.winner-die.rolling { animation: shake .2s linear infinite; background: var(--sky); }
+    .die-cube.rolling .pip.on { animation: none; }
+    .pip { width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); align-self: center; justify-self: center; opacity: 0; }
+    .pip.on { opacity: 1; animation: pip .35s var(--ease) both; }
+    .die-readout { font-size: 11.5px; font-weight: 700; background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; min-height: 24px; }
+    .vs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-8deg); display: flex; flex-direction: column; align-items: center; gap: 5px; z-index: 2; }
+    .vs-badge { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--yellow); font-size: 14px; font-weight: 800; border: 3px solid #fff; box-shadow: 0 0 0 2.5px var(--ink); }
+    .pace { font-size: 8.5px; font-weight: 800; background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 1px 6px; letter-spacing: .04em; }
+    .duel-status { text-align: center; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); min-height: 20px; margin: -2px 0 12px; }
+    .result-banner { position: fixed; z-index: 40; left: 50%; top: 50%; width: min(92vw, 400px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto;
+      border: var(--line); border-radius: 24px; padding: 20px 16px 16px; text-align: center; transform: translate(-50%, -50%) rotate(-1deg);
+      box-shadow: 6px 6px 0 var(--ink), 0 0 0 100vmax rgba(17,17,17,.4); animation: stampCenter .45s var(--ease) both; }
+    .result-banner.win { background: var(--mint); } .result-banner.loss { background: #FFC9C9; }
+    .result-title { font-size: clamp(20px, 6vw, 25px); font-weight: 800; letter-spacing: -.03em; }
+    .result-sub { font-size: 12px; font-weight: 600; margin-top: 4px; }
+    .rematch-notice { margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: #fff; border: 2px dashed var(--ink); font-size: 12px; font-weight: 700; }
+    .rematch-notice.urgent { background: var(--yellow); border-style: solid; } .rematch-notice.left { background: #EEEAE0; }
+    .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .result-actions button { min-height: 52px; line-height: 1.15; }
+    #resultRematchBtn { order: 1; } #resultFindMatchBtn { order: 2; } #resultBackBtn { order: 3; grid-column: 1 / -1; min-height: 46px; }
+    .btn-find-again { background: var(--mint); }
+
+    /* ---------- Side panels ---------- */
+    .trust-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; font-size: 11.5px; font-weight: 600; background: #fff; border: 2.5px dashed var(--ink); border-radius: 18px; }
+    .trust-metrics strong { font-weight: 800; }
+    .acc { background: #fff; border: var(--line); border-radius: 22px; box-shadow: 4px 4px 0 var(--ink); overflow: hidden; }
+    .acc summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+    .acc summary::-webkit-details-marker { display: none; }
+    .acc summary::after { content: "+"; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: var(--yellow); display: grid; place-items: center; font-size: 17px; line-height: 1; }
+    .acc[open] summary::after { content: "–"; background: var(--mint); }
+    .acc-body { padding: 0 16px 16px; font-size: 12.5px; }
+    .rule-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 2px dotted rgba(17,17,17,.25); color: var(--text-secondary); }
+    .rule-row:last-child { border: 0; padding-bottom: 0; } .rule-row strong { color: var(--ink); font-size: 11.5px; text-align: right; }
+    .feed-cap { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+    .feed-list { display: flex; flex-direction: column; gap: 9px; }
+    .feed-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; font-size: 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 2px 2px 0 var(--ink); animation: pop .45s var(--ease) backwards; transition: transform .15s var(--ease); }
+    .feed-item:hover { transform: translate(-2px, -2px); }
+    .feed-info { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--text-secondary); }
+    .feed-winner { font-weight: 700; color: var(--ink); } .feed-amount { font-weight: 700; background: var(--mint); border: 1.5px solid var(--ink); border-radius: 6px; padding: 0 5px; color: var(--ink); }
+    .footer { margin-top: 6px; padding: 18px 0 calc(28px + var(--sb)); text-align: center; font-size: 11.5px; font-weight: 600; color: var(--muted); border-top: 2.5px dashed rgba(17,17,17,.3); display: flex; flex-direction: column; gap: 8px; }
+    .footer-links { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .footer-link { background: none; border: 0; font-size: 12px; font-weight: 800; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+    /* ---------- Modals ---------- */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-end; justify-content: center; padding: 12px 12px calc(12px + var(--sb)); background: rgba(17,17,17,.45); }
+    .modal-backdrop.open { display: flex; animation: fadeIn .2s ease; }
+    .modal-sheet { width: 100%; max-width: 460px; max-height: 90vh; max-height: 90dvh; overflow-y: auto; background: var(--paper); border: var(--line); border-radius: 28px; padding: 20px; box-shadow: 7px 7px 0 var(--ink); animation: sheetIn .35s var(--ease); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 2.5px dashed rgba(17,17,17,.3); }
+    .modal-header h3 { font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+    .modal-close { width: 36px; height: 36px; border-radius: 50%; border: var(--line); background: var(--yellow); font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--ink); transition: transform .2s var(--ease); }
+    .modal-close:hover { transform: rotate(90deg); }
+    .vault-balances-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .vault-box { background: #fff; border: var(--line); border-radius: 16px; padding: 11px 12px; box-shadow: 3px 3px 0 var(--ink); } .vault-box.gold { background: var(--yellow); }
+    .vault-box .label { font-size: 11px; font-weight: 700; } .vault-box .val { font-size: 17px; font-weight: 700; }
+    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #fff; border: var(--line); padding: 4px; border-radius: 16px; margin-bottom: 14px; }
+    .tab-btn { border: 0; background: transparent; padding: 9px; font-size: 13px; font-weight: 800; border-radius: 11px; cursor: pointer; }
+    .tab-btn.active { background: var(--ink); color: var(--yellow); }
+    .input-group { margin-bottom: 12px; } .input-group label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .input-wrap { display: flex; align-items: center; border: var(--line); border-radius: 14px; padding: 4px 12px; background: #fff; transition: box-shadow .15s; }
+    .input-wrap:focus-within { box-shadow: 3px 3px 0 var(--ink); }
+    .input-wrap input { border: 0; outline: 0; width: 100%; font-size: 16px; font-weight: 700; padding: 9px 4px; font-family: 'JetBrains Mono', monospace; background: transparent; }
+    .preset-row { display: flex; gap: 6px; margin-bottom: 14px; }
+    .info-note { font-size: 11.5px; font-weight: 500; background: var(--gold-soft); border: 2px solid var(--ink); padding: 10px 12px; border-radius: 14px; margin-bottom: 14px; }
+    .btn-disconnect { width: 100%; margin-top: 10px; background: #fff; border: var(--line); color: #C2263A; font-size: 12.5px; font-weight: 800; padding: 10px; border-radius: 14px; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+    .pf-field { margin-bottom: 12px; } .pf-field label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 5px; }
+    .pf-box { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 9px 11px; font-size: 11.5px; word-break: break-all; }
+    .pf-input { width: 100%; border: var(--line); border-radius: 12px; padding: 9px 11px; font-size: 12px; font-family: 'JetBrains Mono', monospace; background: #fff; }
+    .pf-input:focus { outline: 0; box-shadow: 3px 3px 0 var(--ink); }
+    .verify-output { margin-top: 12px; background: var(--mint); border: var(--line); border-radius: 14px; padding: 10px 12px; font-size: 11.5px; max-height: 170px; overflow-y: auto; }
+    .terms-body h4 { font-size: 14px; font-weight: 800; margin: 14px 0 4px; } .terms-body p { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
+    .restricted-box { background: #FFD3D3; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 11.5px; }
+    .toast { position: fixed; top: calc(14px + var(--st)); left: 50%; z-index: 100; max-width: 92vw; text-align: center; transform: translate(-50%, -26px) rotate(-1deg); opacity: 0; pointer-events: none; background: var(--ink); color: var(--yellow); font-size: 13px; font-weight: 700; padding: 11px 18px; border-radius: 14px; border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--yellow); transition: opacity .2s, transform .4s var(--ease); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0) rotate(-1deg); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 400px) { .wordmark h1 { font-size: 22px; } .logo { width: 40px; height: 40px; } .wallet-pill { padding: 6px 9px; gap: 6px; } .btn-deposit-mini { padding: 8px 9px; } .nav-actions { width: 100%; justify-content: flex-end; } .vault-balances-grid { grid-template-columns: 1fr; } .bet-card { padding: 14px; } }
+    @media (max-width: 600px) { .pf-input { font-size: 16px; } .modal-sheet { border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; } }
+    @media (min-width: 500px) { .modal-backdrop { align-items: center; } .sub p { display: block; } }
+    @media (min-width: 640px) { .shell { max-width: 780px; padding: 0 24px; } .board { grid-template-columns: 1fr 1fr; align-items: start; } .center { grid-column: 1 / -1; } .arena { padding: 28px 28px 30px; } .band { margin: 0 -24px; } }
+    @media (min-width: 1040px) {
+      .shell { max-width: 1260px; }
+      .board { grid-template-columns: 290px minmax(0, 600px) 290px; justify-content: center; gap: 30px; }
+      .center { grid-column: 2; grid-row: 1; } .left { grid-column: 1; grid-row: 1; } .right { grid-column: 3; grid-row: 1; }
+      .left, .right { position: sticky; top: 16px; } .arena { padding: 32px 32px 34px; }
+      .die-cube { --die: 96px; }
+    }
+    @media (max-height: 520px) { .modal-sheet { max-height: 94vh; max-height: 94dvh; } }
+    /* Panel info (trust, rules, feed) hanya tampil di beranda; di Live Open Tables, antrean & duel disembunyikan */
+    .board:has(#viewLobbyStart.hidden) > .left,
+    .board:has(#viewLobbyStart.hidden) > .right { display: none; }
+    /* Rooms (3 tiers), plays bar, reset countdown */
+    .reset-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -4px 0 14px; padding: 8px 12px; font-size: 12px; font-weight: 700; background: var(--gold-soft); border: 2px solid var(--ink); border-radius: 14px; }
+    .room-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: #fff; border: var(--line); border-radius: 22px; transition: transform .18s var(--ease), box-shadow .18s var(--ease); }
+    .room-card.ready { background: var(--yellow); box-shadow: 5px 5px 0 var(--ink); }
+    .room-card.idle { box-shadow: 3px 3px 0 var(--ink); }
+    .room-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .room-r { text-align: right; min-width: 0; }
+    .room-card.ready .bet-status-pill { background: var(--ink); color: var(--yellow); }
+    .room-card.idle .bet-status-pill { background: #EEEAE0; color: var(--muted); }
+    .room-plays { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; }
+    .room-bar { height: 10px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden; }
+    .room-bar i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .4s var(--ease); }
+    .room-btn { padding: 12px 14px; font-size: 13.5px; line-height: 1.2; text-align: center; }
+    /* Live server status, tx link, empty feed, neutral banner */
+    .srv { display: inline-flex; align-items: center; gap: 7px; }
+    .srv-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); }
+    .srv.connected .srv-dot { background: var(--mint); animation: pulse 1.8s infinite; }
+    .srv.connecting .srv-dot { background: var(--yellow); animation: twinkle 1s ease-in-out infinite; }
+    .srv.disconnected .srv-dot { background: var(--coral); }
+    .srv.disconnected { color: #FFB4B4; }
+    .result-banner.neutral { background: var(--sky); }
+    .result-sub a { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+    .feed-empty { font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; padding: 10px 4px; }
+    /* Bar hijau MyDoge disembunyikan (duplikat tombol Deposit & pill wallet); elemen dipertahankan untuk script */
+    #mydogeWalletBar { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+      .spinner { animation-duration: .8s !important; animation-iteration-count: infinite !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#111"><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="7.5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg>
+        </div>
+        <div class="wordmark">
+          <h1>DOGEWIN</h1>
+          <div class="sub"><span class="network-tag">DogeOS</span><p>1v1 • 40 HP • Automated Dice Duel</p></div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button id="soundToggle" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="soundOnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <svg id="soundOffIcon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+        <button id="connectBtn" class="btn-connect">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>
+          Connect
+        </button>
+        <div id="walletCluster" class="wallet-cluster hidden">
+          <button id="walletPill" class="wallet-pill" title="Manage $DWIN Vault">
+            <span class="wallet-balance mono" id="headerBalance">0.00 $DWIN</span>
+            <span class="wallet-divider"></span>
+            <span class="wallet-addr mono"><span class="status-dot"></span><span id="headerAddr">D9kL...4xWp</span></span>
+          </button>
+          <button id="quickDepositBtn" class="btn-deposit-mini">+ Deposit</button>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <div class="band-wrap">
+    <div class="band">
+      <div class="live-left"><span class="pulse-dot"></span><span><strong id="onlineCount">148</strong> Players Online</span></div>
+      <span class="sep">✦</span>
+      <div class="mono">1 $DWIN = 1 DOGE • 0 Gas/Roll</div>
+      <span class="sep">✦</span>
+      <div id="serverStatus" class="srv connecting" title="Game server status"><span class="srv-dot"></span><span id="serverStatusText">Connecting...</span></div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="board">
+      <section class="center">
+        <div id="mydogeWalletBar" class="wallet-bar hidden">
+          <div>
+            <span class="lbl">MyDoge Wallet Connected</span>
+            <span class="bal mono" id="mydogeNativeBal">120.00 DOGE Available</span>
+          </div>
+          <button id="barDepositBtn" class="btn-strip-deposit">Deposit DOGE → $DWIN</button>
+        </div>
+
+        <main class="arena">
+          <!-- VIEW 1: Lobby -->
+          <section id="viewLobbyStart" class="lobby">
+            <div class="hero-stage" aria-hidden="true">
+              <div class="blob"></div>
+              <div class="hd a"></div><div class="hd b"></div><div class="hd c"></div>
+              <span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">✦</span>
+            </div>
+            <h2>Pure Luck.<br><mark>Zero House Edge.</mark></h2>
+            <p>1v1 automated dice battle. Both players start with <strong>40 HP</strong>. Roll until one drops to 0 HP—least negative HP wins any final tie-break.</p>
+            <div class="play-wrap">
+              <button id="findMatchBtn" class="play-btn">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Find<br>Match
+              </button>
+            </div>
+          </section>
+
+          <!-- VIEW 2: Tables -->
+          <section id="viewBetSelect" class="hidden">
+            <div class="sec-head">
+              <h3>Live Open Tables</h3>
+              <button id="backToIntroBtn" class="link-back">← Back</button>
+            </div>
+            <div class="reset-row">
+              <span>⏳ Plays reset in <b id="resetCountdown" class="mono">--:--:--</b></span>
+              <span class="mono" id="resetLabel">00:00 UTC+8</span>
+            </div>
+            <div class="bet-grid">
+              <div id="roomCard2" class="room-card idle">
+                <div class="room-top">
+                  <div>
+                    <div class="bet-amount mono">2 DOGE</div>
+                    <div class="bet-payout mono">Pot 4 • Win 4 $DWIN</div>
+                  </div>
+                  <div class="room-r">
+                    <div class="bet-status-pill" id="roomStatus2">No Opponent</div>
+                    <div class="bet-subnote" id="roomNote2">0 waiting • 0 playing</div>
+                  </div>
+                </div>
+                <div class="room-plays">
+                  <span id="roomPlays2" class="mono">Plays left: 0/25</span>
+                  <div class="room-bar"><i id="roomBar2"></i></div>
+                </div>
+                <button id="roomBtn2" class="btn-primary-large room-btn">Find Match</button>
+              </div>
+              <div id="roomCard5" class="room-card idle">
+                <div class="room-top">
+                  <div>
+                    <div class="bet-amount mono">5 DOGE</div>
+                    <div class="bet-payout mono">Pot 10 • Win 10 $DWIN</div>
+                  </div>
+                  <div class="room-r">
+                    <div class="bet-status-pill" id="roomStatus5">No Opponent</div>
+                    <div class="bet-subnote" id="roomNote5">0 waiting • 0 playing</div>
+                  </div>
+                </div>
+                <div class="room-plays">
+                  <span id="roomPlays5" class="mono">Plays left: 0/25</span>
+                  <div class="room-bar"><i id="roomBar5"></i></div>
+                </div>
+                <button id="roomBtn5" class="btn-primary-large room-btn">Find Match</button>
+              </div>
+              <div id="roomCard10" class="room-card idle">
+                <div class="room-top">
+                  <div>
+                    <div class="bet-amount mono">10 DOGE</div>
+                    <div class="bet-payout mono">Pot 20 • Win 20 $DWIN</div>
+                  </div>
+                  <div class="room-r">
+                    <div class="bet-status-pill" id="roomStatus10">No Opponent</div>
+                    <div class="bet-subnote" id="roomNote10">0 waiting • 0 playing</div>
+                  </div>
+                </div>
+                <div class="room-plays">
+                  <span id="roomPlays10" class="mono">Plays left: 0/25</span>
+                  <div class="room-bar"><i id="roomBar10"></i></div>
+                </div>
+                <button id="roomBtn10" class="btn-primary-large room-btn">Find Match</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 3: Queue -->
+          <section id="viewQueue" class="queue hidden">
+            <div class="spinner"></div>
+            <h3 style="font-size: 20px; font-weight: 800; letter-spacing: -.03em;">Opening <span id="queueBetLabel" class="mono">2 $DWIN</span> Table...</h3>
+            <p style="font-size: 12.5px; color: var(--text-secondary); margin-top: 4px;">Waiting for an incoming challenger to lock pot</p>
+            <button id="cancelQueueBtn" class="btn-cancel-queue">Cancel & Return</button>
+          </section>
+
+          <!-- VIEW 4: Duel (vertikal: lawan di atas, kamu di bawah) -->
+          <section id="viewDuel" class="hidden">
+            <div class="duel-top">
+              <span class="chip mono" id="duelRoundText">ROUND 1</span>
+              <span class="chip gold mono" id="duelPotBadge">WIN: 1.96 $DWIN</span>
+              <span class="chip mono" id="duelHashShort" title="Locked SHA-256 Server Seed Hash">HASH: 9a4f...c21e</span>
+            </div>
+
+            <div id="oppBox" class="fighter opp">
+              <span id="oppDmgFloat" class="dmg-float mono">-5</span>
+              <div class="f-row">
+                <div class="f-id"><span class="avatar">🐕</span><span class="mono" id="duelOppAddr">D4mR...8vTn</span><span class="tag">OPP</span></div>
+                <div id="oppHpWrap" class="hp-numeric mono"><span id="oppHpVal">40</span><span class="max">/ 40 HP</span></div>
+              </div>
+              <div class="hp-track"><div id="oppHpBar" class="hp-fill" style="width: 100%;"></div></div>
+            </div>
+
+            <div class="mat">
+              <div class="dice-slot o">
+                <div id="oppDie" class="die-cube" aria-label="Opponent Die"></div>
+                <span class="die-readout mono" id="oppRollNum">OPP: -</span>
+              </div>
+              <div class="vs"><div class="vs-badge">VS</div><span class="pace mono" id="paceLabel">AUTO</span></div>
+              <div class="dice-slot p">
+                <div id="playerDie" class="die-cube" aria-label="Your Die"></div>
+                <span class="die-readout mono" id="playerRollNum">YOU: -</span>
+              </div>
+            </div>
+
+            <div id="duelStatusText" class="duel-status">Locking server seed & starting auto-roll...</div>
+
+            <div id="playerBox" class="fighter you">
+              <span id="playerDmgFloat" class="dmg-float mono">-6</span>
+              <div class="f-row">
+                <div class="f-id"><span class="avatar">🐶</span><span class="mono" id="duelPlayerAddr">D9kL...4xWp</span><span class="tag">YOU</span></div>
+                <div id="playerHpWrap" class="hp-numeric mono"><span id="playerHpVal">40</span><span class="max">/ 40 HP</span></div>
+              </div>
+              <div class="hp-track"><div id="playerHpBar" class="hp-fill" style="width: 100%;"></div></div>
+            </div>
+
+            <div id="resultBanner" class="result-banner win hidden">
+              <div id="resultTitle" class="result-title">VICTORY • +1.96 $DWIN</div>
+              <div id="resultSub" class="result-sub">Match settled in 16.2s • Verified SHA-256</div>
+              <div id="rematchNotice" class="rematch-notice hidden"></div>
+              <div class="result-actions">
+                <button id="resultBackBtn" class="btn-back-lobby">Back</button>
+                <button id="resultRematchBtn" class="btn-rematch">Rematch (1 $DWIN)</button>
+                <button id="resultFindMatchBtn" class="btn-rematch btn-find-again">Find Match (1 $DWIN)</button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </section>
+
+      <aside class="left">
+        <div class="trust-bar">
+          <div class="trust-metrics" id="trustMetricsText">Pot: <strong>4.00 $DWIN</strong> • Win Fee 0% • Winner takes: <strong>4.00 $DWIN</strong></div>
+          <button id="openPfBtn" class="pf-link">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            Provably Fair
+          </button>
+        </div>
+        <details class="acc" open>
+          <summary>Transparent Duel Rules</summary>
+          <div class="acc-body">
+            <div class="rule-row"><span>Starting Health</span><strong class="mono">40 HP vs 40 HP</strong></div>
+            <div class="rule-row"><span>Simultaneous 0 HP</span><strong class="mono">Least Negative HP Wins</strong></div>
+            <div class="rule-row"><span>Win Fee</span><strong class="mono">0% (100% pot to winner)</strong></div>
+            <div class="rule-row"><span>Daily Pass</span><strong class="mono">1 / 2 / 5 $DWIN = 25 plays</strong></div>
+            <div class="rule-row"><span>Plays Reset</span><strong class="mono">Every day 00:00</strong></div>
+            <div class="rule-row"><span>Deposit / Withdraw</span><strong class="mono">Min 10 $DWIN (1:1 DOGE)</strong></div>
+          </div>
+        </details>
+      </aside>
+
+      <aside class="right">
+        <details class="acc" open>
+          <summary>Recent Verified Duels</summary>
+          <div class="acc-body">
+            <div class="feed-cap">100% SHA-256 Auditable</div>
+            <div id="feedList" class="feed-list"></div>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-links">
+        <button id="openTermsBtn" class="footer-link">Terms of Service &amp; Restricted Jurisdictions</button>
+        <span>•</span>
+        <button id="footerPfBtn" class="footer-link">SHA-256 Verifier</button>
+      </div>
+      <div>Built for DogeOS • Exclusively compatible with MyDoge Wallet</div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: MyDoge Vault (Deposit / Withdraw $DWIN 1:1 DOGE) -->
+  <div id="vaultModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>MyDoge Vault ($DWIN)</h3>
+        <button class="modal-close" data-close="vaultModal">&times;</button>
+      </div>
+
+      <div class="vault-balances-grid">
+        <div class="vault-box gold">
+          <div class="label">In-Game Vault Balance</div>
+          <div class="val mono" id="modalBalance">0.00 $DWIN</div>
+        </div>
+        <div class="vault-box">
+          <div class="label">MyDoge Wallet Balance</div>
+          <div class="val mono" id="modalDogeBalance">120.00 DOGE</div>
+        </div>
+      </div>
+
+      <div class="tab-row">
+        <button id="tabDeposit" class="tab-btn active">Deposit DOGE</button>
+        <button id="tabWithdraw" class="tab-btn">Withdraw DOGE</button>
+      </div>
+
+      <!-- Deposit Form -->
+      <div id="panelDeposit">
+        <div class="input-group">
+          <label>
+            <span>Amount to Deposit (DOGE)</span>
+            <span>Min: 10 DOGE</span>
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="depositInput" min="10" step="1" value="10" />
+            <span class="mono" style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">DOGE</span>
+          </div>
+        </div>
+        <div class="preset-row">
+          <button class="preset-chip mono" data-dep="10">10</button>
+          <button class="preset-chip mono" data-dep="25">25</button>
+          <button class="preset-chip mono" data-dep="50">50</button>
+          <button class="preset-chip mono" data-dep="100">100</button>
+        </div>
+        <div class="info-note">
+          One MyDoge signature locks DOGE into the DogeOS Escrow Contract and credits <strong>1:1 $DWIN</strong> chips so every 15s duel runs with <strong>0 gas fees</strong>.
+        </div>
+        <button id="confirmDepositBtn" class="btn-primary-large" style="padding: 13px;">Confirm Deposit from MyDoge</button>
+        <div class="input-group" style="margin-top: 16px;">
+          <label><span>Claim Pending Deposit (Paste Tx Hash)</span></label>
+          <div class="input-wrap"><input type="text" id="claimTxInput" placeholder="0x..." style="font-size: 12px;" autocomplete="off" /></div>
+          <button id="claimTxBtn" class="btn-back-lobby" style="width: 100%; margin-top: 8px;">Claim Deposit</button>
+        </div>
+      </div>
+
+      <!-- Withdraw Form -->
+      <div id="panelWithdraw" class="hidden">
+        <div class="input-group">
+          <label>
+            <span>Amount to Redeem ($DWIN)</span>
+            <span>Min: 10 $DWIN</span>
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="withdrawInput" min="10" step="0.01" value="10" />
+            <button id="maxWithdrawBtn" style="border:none; background:var(--gold-soft); color:#92400E; font-weight:700; font-size:11px; padding:4px 8px; border-radius:4px; cursor:pointer;">MAX</button>
+          </div>
+        </div>
+        <div id="pendingWdNote" class="info-note hidden"></div>
+        <div class="info-note">
+          Redeems <strong>1:1 DOGE</strong> directly back to your connected MyDoge address (<span class="mono" id="withdrawTargetAddr">D9kL...4xWp</span>).
+        </div>
+        <button id="confirmWithdrawBtn" class="btn-primary-large" style="padding: 13px;">Withdraw DOGE to MyDoge</button>
+      </div>
+
+      <button id="disconnectWalletBtn" class="btn-disconnect">Disconnect Wallet</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Provably Fair & SHA-256 Verifier -->
+  <div id="pfModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Provably Fair Verification</h3>
+        <button class="modal-close" data-close="pfModal">&times;</button>
+      </div>
+
+      <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+        Every duel outcome is deterministically computed via <span class="mono">SHA256(serverSeed : clientSeedA : clientSeedB : round)</span>. Neither the platform nor any player can alter dice rolls once matched.
+      </p>
+
+      <div class="pf-field">
+        <label>Your Active Client Seed (Editable before match)</label>
+        <div style="display: flex; gap: 6px;">
+          <input type="text" id="clientSeedInput" class="pf-input" />
+          <button id="randomizeSeedBtn" class="verify-btn" style="padding: 0 12px;">New</button>
+        </div>
+      </div>
+
+      <div class="pf-field">
+        <label>Inspected Match Server Seed (Revealed Post-Match)</label>
+        <input type="text" id="verifyServerSeed" class="pf-input" placeholder="Revealed server seed hex..." />
+      </div>
+
+      <div class="pf-field">
+        <label>Committed Server Seed Hash (SHA-256)</label>
+        <div id="verifyServerHash" class="pf-box mono">-</div>
+      </div>
+
+      <div class="pf-field">
+        <label>Match Client Seeds (Player A / Player B)</label>
+        <input type="text" id="verifyClientSeeds" class="pf-input" />
+      </div>
+
+      <button id="runVerifyBtn" class="btn-primary-large" style="padding: 11px; font-size: 13.5px;">Verify SHA-256 Dice Sequence</button>
+
+      <div id="verifyResultBox" class="verify-output mono hidden"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Terms of Service & Restricted Jurisdictions -->
+  <div id="termsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Terms of Service &amp; Compliance</h3>
+        <button class="modal-close" data-close="termsModal">&times;</button>
+      </div>
+
+      <div class="terms-body">
+        <h4>1. Eligibility &amp; Legal Age</h4>
+        <p>By connecting a MyDoge wallet and accessing DOGEWIN on DogeOS, you confirm that you are at least 18 years old (or the legal age of majority in your jurisdiction) and legally permitted to participate in peer-to-peer digital asset games.</p>
+
+        <h4>2. Restricted &amp; Geo-Blocked Jurisdictions</h4>
+        <p>Access to DOGEWIN is strictly prohibited for residents, citizens, or persons located within jurisdictions where peer-to-peer cryptocurrency wagering or games of chance are restricted or prohibited by law.</p>
+        <div class="restricted-box">
+          <strong>Blocked Territories (IP &amp; Geo-Fenced):</strong><br/>
+          United States of America &amp; U.S. Territories, United Kingdom, France, Germany, Netherlands, Spain, Australia, Singapore, Ontario (Canada), Democratic People's Republic of Korea (North Korea), Islamic Republic of Iran, Syrian Arab Republic, Cuba, the Crimea, Donetsk, and Luhansk regions, and the Republic of Indonesia.
+        </div>
+        <p>Attempting to circumvent geographic blocks using VPNs, proxies, or TOR nodes constitutes a breach of these Terms and may result in immediate access restriction.</p>
+
+        <h4>3. Non-Custodial Vault Chips ($DWIN)</h4>
+        <p><strong>$DWIN</strong> operates strictly as a closed 1:1 in-game escrow accounting chip pegged to native DOGE on DogeOS (<span class="mono">1 $DWIN = 1 DOGE</span>). $DWIN is not a tradable speculative token and carries no external market liquidity. Minimum deposit and withdrawal thresholds are fixed at <strong>10 $DWIN</strong>.</p>
+
+        <h4>4. Transparent Fee &amp; Overkill Tie-Breaker</h4>
+        <p>Winners receive <strong>100% of the pot</strong> (0% win fee). To play, each room (2, 5 or 10 DOGE bets) needs a daily play pass of <strong>1, 2 or 5 $DWIN for 25 plays</strong>; the platform revenue comes only from these passes, and all unused plays reset to 0 every day at 00:00 (UTC+8). If both players drop to 0 HP or below on the same roll, the player with the <strong>least negative HP</strong> (e.g., -2 HP over -3 HP) wins immediately. Once matched, the SHA-256 sequence is final; disconnecting does not void an active duel.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: purchase warning near the 00:00 reset -->
+  <div id="warnModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>Heads up</h3></div>
+      <p id="warnText" style="font-size: 13.5px; margin-bottom: 14px;"></p>
+      <div class="result-actions">
+        <button id="warnNoBtn" class="btn-back-lobby" style="grid-column: auto; order: 0;">Cancel</button>
+        <button id="warnYesBtn" class="btn-rematch" style="order: 0;">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script>window.ethers || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"><\/script>');</script>
+  <script>
+    // ---------- Web Audio Procedural Sound Effects (Zero external files) ----------
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playTick(freq = 520, duration = 0.05, vol = 0.06) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      }
+      playHit(isHeavy = false) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isHeavy ? 175 : 240, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(65, this.ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(isHeavy ? 0.14 : 0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.13);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.13);
+      }
+      playWin() {
+        if (!this.enabled) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => this.playTick(f, 0.16, 0.09), idx * 80);
+        });
+      }
+      playLoss() {
+        if (!this.enabled) return;
+        [330, 261.63, 220].forEach((f, idx) => {
+          setTimeout(() => this.playTick(f, 0.18, 0.08), idx * 105);
+        });
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // ---------- Cryptographic SHA-256 Provably Fair Engine ----------
+    function randomHex(bytes = 16) {
+      const arr = new Uint8Array(bytes);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function sha256Hex(message) {
+      const bytes = new TextEncoder().encode(message);
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return ethers.sha256(bytes).slice(2);
+    }
+
+    // Mirrors server.js exactly: roll = sha256(serverSeed:clientSeed:round:slot) -> first 8 hex % 6 + 1.
+    // A's roll damages B, B's roll damages A. HP is NOT clamped, so overkill is preserved.
+    // Duel ends once someone is at <= 0 HP and HP values differ (least negative HP wins).
+    // If both land on the exact same HP <= 0, extra rounds are rolled until the tie is broken.
+    async function computeMatchSequence(serverSeed, clientSeedA, clientSeedB) {
+      let hpA = 40;
+      let hpB = 40;
+      let round = 0;
+      const rounds = [];
+      while (round < 300) {
+        round++;
+        const dA = await sha256Hex(`${serverSeed}:${clientSeedA}:${round}:A`);
+        const dB = await sha256Hex(`${serverSeed}:${clientSeedB}:${round}:B`);
+        const rollA = (parseInt(dA.slice(0, 8), 16) % 6) + 1;
+        const rollB = (parseInt(dB.slice(0, 8), 16) % 6) + 1;
+        hpB -= rollA;
+        hpA -= rollB;
+        const ended = (hpA <= 0 || hpB <= 0) && hpA !== hpB;
+        rounds.push({
+          round, rollA, rollB, hpA, hpB, ended,
+          tie: hpA <= 0 && hpB <= 0 && hpA === hpB,
+          resolvedByOverkill: ended && hpA <= 0 && hpB <= 0
+        });
+        if (ended) break;
+      }
+      return { rounds, winner: hpA > hpB ? 'A' : 'B' };
+    }
+
+    // ---------- Live Configuration: Railway game server + DogeOS Chikyu Testnet ----------
+    const CONFIG = {
+      WS_URL: 'wss://dogewin.up.railway.app',
+      HTTP_URL: 'https://dogewin.up.railway.app',
+      CHAIN_ID: 6281971,
+      CHAIN_ID_HEX: '0x5fdaf3',
+      CHAIN_NAME: 'DogeOS Chikyu Testnet',
+      RPC_URL: 'https://rpc.testnet.dogeos.com/',
+      EXPLORER: 'https://blockscout.testnet.dogeos.com',
+      NATIVE: { name: 'Dogecoin', symbol: 'DOGE', decimals: 18 },
+      VAULT: '' // set by the server (CONFIG message) from its VAULT_ADDRESS env var
+    };
+
+    // DogeWinVault: the contract is only used for deposit() and withdraw() (EIP-712 voucher signed by the server)
+    const VAULT_ABI = [
+      'function deposit() payable',
+      'function withdraw(uint256 amount, uint256 nonce, bytes signature)',
+      'function nonces(address) view returns (uint256)'
+    ];
+    let readProvider = null;
+    let vaultIface = null;
+    if (typeof ethers !== 'undefined') {
+      readProvider = new ethers.JsonRpcProvider(CONFIG.RPC_URL, CONFIG.CHAIN_ID, { staticNetwork: true });
+      vaultIface = new ethers.Interface(VAULT_ABI);
+    }
+
+    // ---------- Application State ----------
+    const state = {
+      connected: false,
+      walletAddr: '',
+      eth: null,
+      dogeWalletBalance: 0,
+      dwinBalance: 0,
+      dwinWei: 0n,
+      clientSeed: randomHex(8),
+      selectedBet: 1,
+      inMatch: false,
+      searching: false,
+      health: null,
+      currentMatch: null,
+      roundQueue: [],
+      draining: false,
+      spinning: false,
+      spinStart: 0,
+      spinTimer: null,
+      finalTimer: null,
+      animDone: false,
+      endPayload: null,
+      lastRound: null,
+      lastHp: { me: 40, opp: 40 },
+      rematchTimers: [],
+      playerRematchClicked: false,
+      oppRematchRequested: false,
+      recentMatches: [],
+      verifyTarget: null,
+      config: null, authed: false, authBusy: false, tokenRejected: false, lastAuthMode: '', challenge: '', kicked: false,
+      passes: null, resetAt: 0, pendingWithdraw: null, roomStats: {}, pendingState: null, wdBusy: false,
+      depositCursor: -1, manualClaimHash: '',
+      txBusy: false,
+      listenersBound: false
+    };
+
+    const net = { ws: null, status: 'connecting', retry: 0, reconnectTimer: null, pingTimer: null, lastPong: 0,
+                  samples: [], pingSent: [], offset: 0, oneWay: 0 };
+
+    // ---------- DOM Helpers ----------
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function openModal(id) {
+      $(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      $(id).classList.remove('open');
+    }
+
+    function setArenaView(viewId) {
+      ['viewLobbyStart', 'viewBetSelect', 'viewQueue', 'viewDuel'].forEach(id => {
+        $(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function updateBalanceUI() {
+      const dwinStr = `${state.dwinBalance.toFixed(2)} $DWIN`;
+      const dogeStr = `${state.dogeWalletBalance.toFixed(2)} DOGE`;
+      $('headerBalance').textContent = dwinStr;
+      $('modalBalance').textContent = dwinStr;
+      $('modalDogeBalance').textContent = dogeStr;
+      $('mydogeNativeBal').textContent = `${dogeStr} Available`;
+    }
+
+    function updateTrustBar(bet) {
+      const pot = (bet * 2).toFixed(2);
+      $('trustMetricsText').innerHTML = `Pot: <strong>${pot} $DWIN</strong> • Win Fee 0% • Winner takes: <strong>${pot} $DWIN</strong>`;
+    }
+
+    // ---------- Dice Pip Renderer ----------
+    const PIP_PATTERNS = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+
+    function renderDieFace(el, value, isWinner = false) {
+      el.innerHTML = '';
+      el.classList.toggle('winner-die', isWinner);
+      const active = PIP_PATTERNS[value] || [4];
+      for (let i = 0; i < 9; i++) {
+        const pip = document.createElement('span');
+        pip.className = 'pip' + (active.includes(i) ? ' on' : '') + (isWinner ? ' gold-pip' : '');
+        el.appendChild(pip);
+      }
+    }
+
+    // ---------- Helpers ----------
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const shortAddr = a => (a && a.length > 12 ? `${a.slice(0, 6)}...${a.slice(-4)}` : (a || '-'));
+    const isTxHash = h => typeof h === 'string' && /^0x[0-9a-fA-F]{64}$/.test(h);
+
+    function friendlyTxError(err) {
+      const code = err && (err.code || (err.info && err.info.error && err.info.error.code));
+      if (code === 'ACTION_REJECTED' || code === 4001) return 'Transaction cancelled';
+      const msg = (err && (err.shortMessage || err.reason || err.message)) || 'Transaction failed';
+      if (/insufficient funds/i.test(msg)) return 'Not enough DOGE for the amount plus gas';
+      return msg.length > 110 ? msg.slice(0, 107) + '...' : msg;
+    }
+
+    // ---------- Rooms, passes & reset countdown (all numbers come from the server) ----------
+    const TIERS = [2, 5, 10];
+    const DEFAULT_TICKET = { 2: '1', 5: '2', 10: '5' };
+    const roomCfg = t => (state.config && state.config.rooms && state.config.rooms[t]) || { bet: String(t), pot: String(t * 2), ticket: DEFAULT_TICKET[t] };
+
+    function applyState(s) {
+      state.dwinWei = BigInt(s.balanceWei);
+      state.dwinBalance = parseFloat(s.balance);
+      state.passes = s.passes;
+      state.resetAt = s.resetAt;
+      state.pendingWithdraw = s.pendingWithdraw;
+      updateBalanceUI();
+      renderRooms();
+      renderCountdown();
+      renderPendingWithdraw();
+    }
+
+    function renderRooms() {
+      TIERS.forEach(t => {
+        const cfg = roomCfg(t);
+        const st = state.roomStats[t] || { waiting: 0, playing: 0 };
+        const pass = (state.passes && state.passes[t]) || { remaining: 0, total: 25, bought: false };
+        const ready = st.waiting > 0;
+        $('roomCard' + t).className = 'room-card ' + (ready ? 'ready' : 'idle');
+        $('roomStatus' + t).innerHTML = ready ? '<span class="status-dot"></span> Opponent Ready' : 'No Opponent';
+        $('roomNote' + t).textContent = `${st.waiting} waiting • ${st.playing} playing`;
+        $('roomPlays' + t).textContent = `Plays left: ${pass.remaining}/${pass.total}`;
+        $('roomBar' + t).style.width = Math.round((pass.remaining / pass.total) * 100) + '%';
+        const btn = $('roomBtn' + t);
+        if (pass.remaining > 0) btn.textContent = 'Find Match';
+        else if (pass.bought) btn.textContent = `Buy Another Pass (+${pass.total} Plays • ${cfg.ticket} $DWIN)`;
+        else btn.textContent = `Buy Pass (${cfg.ticket} $DWIN • ${pass.total} Plays)`;
+      });
+    }
+
+    const resetLeftMs = () => (state.resetAt ? state.resetAt - net.offset - Date.now() : null);
+    function renderCountdown() {
+      const left = resetLeftMs();
+      const off = state.config ? state.config.resetUtcOffset : 8;
+      $('resetLabel').textContent = `00:00 UTC${off >= 0 ? '+' : ''}${off}`;
+      if (left === null) { $('resetCountdown').textContent = '--:--:--'; return; }
+      const s = Math.max(0, Math.floor(left / 1000));
+      const p = n => String(n).padStart(2, '0');
+      $('resetCountdown').textContent = `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+    }
+    setInterval(renderCountdown, 1000);
+
+    function renderPendingWithdraw() {
+      const el = $('pendingWdNote');
+      const pw = state.pendingWithdraw;
+      el.classList.toggle('hidden', !pw);
+      if (pw) el.innerHTML = `You have a pending withdrawal of <strong>${Number(pw.amount).toFixed(2)} $DWIN</strong>. Tap Withdraw to confirm it in your wallet.`;
+    }
+
+    // Warning popup (no browser confirm(): it is blocked in many wallet browsers)
+    function askConfirm(text, yesLabel) {
+      return new Promise(resolve => {
+        $('warnText').textContent = text;
+        $('warnYesBtn').textContent = yesLabel || 'Continue';
+        let done = false;
+        const finish = v => { if (done) return; done = true; obs.disconnect(); closeModal('warnModal'); resolve(v); };
+        const obs = new MutationObserver(() => { if (!$('warnModal').classList.contains('open')) finish(false); });
+        obs.observe($('warnModal'), { attributes: true, attributeFilter: ['class'] });
+        $('warnYesBtn').onclick = () => finish(true);
+        $('warnNoBtn').onclick = () => finish(false);
+        openModal('warnModal');
+      });
+    }
+
+    // ---------- Game Server (WebSocket) with status indicator + auto-reconnect ----------
+    function setServerStatus(status) {
+      net.status = status;
+      const el = $('serverStatus');
+      el.className = 'srv ' + status;
+      $('serverStatusText').textContent = status === 'connected' ? 'Connected' : status === 'connecting' ? 'Connecting...' : 'Disconnected';
+    }
+
+    function send(obj) {
+      if (net.ws && net.ws.readyState === 1) {
+        net.ws.send(JSON.stringify(obj));
+        return true;
+      }
+      return false;
+    }
+
+    function stopPing() { clearInterval(net.pingTimer); net.pingTimer = null; }
+
+    function sendPing() {
+      net.pingSent.push(Date.now());
+      if (net.pingSent.length > 20) net.pingSent.shift();
+      if (!send({ type: 'PING' })) net.pingSent.pop();
+    }
+
+    // Clock sync: every PONG carries the server clock. The sample with the lowest round-trip is the most
+    // accurate, so net.offset = serverClock - localClock and net.oneWay = estimated one-way latency.
+    function onPong(m) {
+      net.lastPong = Date.now();
+      const t0 = net.pingSent.shift();
+      if (!t0 || typeof m.time !== 'number') return;
+      const now = Date.now();
+      const rtt = now - t0;
+      if (rtt < 0 || rtt > 5000) return;
+      net.samples.push({ rtt, offset: m.time + rtt / 2 - now });
+      if (net.samples.length > 10) net.samples.shift();
+      const best = net.samples.reduce((a, b) => (b.rtt < a.rtt ? b : a));
+      net.offset = best.offset;
+      net.oneWay = best.rtt / 2;
+    }
+
+    function startPing() {
+      stopPing();
+      net.lastPong = Date.now();
+      net.pingSent = [];
+      for (let i = 0; i < 5; i++) setTimeout(sendPing, i * 300);
+      net.pingTimer = setInterval(() => {
+        if (Date.now() - net.lastPong > 45000) { try { net.ws.close(); } catch (e) {} return; }
+        sendPing();
+      }, 15000);
+    }
+
+    function scheduleReconnect() {
+      clearTimeout(net.reconnectTimer);
+      if (state.kicked) return; // logged in on another device: do not fight for the session
+      const delay = Math.min(10000, 1000 * Math.pow(2, Math.min(net.retry, 4)));
+      net.retry++;
+      net.reconnectTimer = setTimeout(connectServer, delay);
+    }
+
+    function connectServer() {
+      clearTimeout(net.reconnectTimer);
+      if (net.ws && net.ws.readyState <= 1) return;
+      setServerStatus('connecting');
+      let ws;
+      try { ws = new WebSocket(CONFIG.WS_URL); } catch (e) { setServerStatus('disconnected'); scheduleReconnect(); return; }
+      net.ws = ws;
+      ws.onopen = () => {
+        net.retry = 0;
+        setServerStatus('connected');
+        startPing();
+        if (state.currentMatch && state.currentMatch.detached) { $('duelStatusText').textContent = 'Reconnected • your result is saved on the server'; }
+      };
+      ws.onmessage = ev => {
+        let m;
+        try { m = JSON.parse(ev.data); } catch (e) { return; }
+        handleServerMessage(m);
+      };
+      ws.onclose = () => {
+        if (net.ws !== ws) return;
+        state.authed = false;
+        state.authBusy = false;
+        stopPing();
+        setServerStatus('disconnected');
+        onServerLost();
+        scheduleReconnect();
+      };
+      ws.onerror = () => { try { ws.close(); } catch (e) {} };
+    }
+
+    window.addEventListener('online', connectServer);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { connectServer(); refreshBalances(); }
+    });
+
+    function translateServerError(msg) { return msg; } // the server already replies in English
+
+    function handleServerMessage(m) {
+      switch (m.type) {
+        case 'PONG': onPong(m); break;
+        case 'CONFIG': state.config = m; renderRooms(); renderCountdown(); break;
+        case 'AUTH_CHALLENGE': state.challenge = m.message; state.authed = false; authenticate(); break;
+        case 'AUTH_OK':
+          state.authed = true; state.authBusy = false; state.tokenRejected = false;
+          saveSession({ address: String(m.address).toLowerCase(), token: m.token });
+          retryNextDeposit();
+          break;
+        case 'AUTH_ERROR': {
+          const wasToken = state.lastAuthMode === 'token';
+          state.authBusy = false; state.authed = false; state.tokenRejected = true; saveSession(null);
+          if (wasToken) authenticate(); else showToast(m.message);
+          break;
+        }
+        case 'STATE':
+          if (state.inMatch) state.pendingState = m; // never reveal the new balance before the duel animation ends
+          else applyState(m);
+          break;
+        case 'ROOM_STATS':
+          state.roomStats = m.rooms;
+          if (typeof m.online === 'number') $('onlineCount').textContent = m.online;
+          renderRooms();
+          break;
+        case 'PASS_BOUGHT': showToast(`Pass activated • +${state.config ? state.config.playsPerPass : 25} plays`); break;
+        case 'DEPOSIT_OK':
+          pendRemove(m.txHash);
+          showToast(m.already ? 'Deposit already credited' : `Deposit credited: +${Number(m.amount).toFixed(2)} $DWIN`);
+          closeModal('vaultModal');
+          setTimeout(retryNextDeposit, 600);
+          break;
+        case 'DEPOSIT_PENDING':
+          if (state.manualClaimHash === m.txHash) showToast('Transaction not confirmed yet • retrying automatically');
+          break;
+        case 'DEPOSIT_ERROR':
+          pendRemove(m.txHash);
+          showToast(m.message || 'Deposit could not be verified');
+          setTimeout(retryNextDeposit, 600);
+          break;
+        case 'WITHDRAW_VOUCHER': executeWithdraw(m); break;
+        case 'ERROR': {
+          const text = translateServerError(String(m.message || 'Server error'));
+          showToast(text);
+          if (m.code === 'LOGGED_IN_ELSEWHERE') state.kicked = true;
+          if (m.code === 'AUTH_REQUIRED') { state.authed = false; authenticate(); }
+          if (m.code === 'NO_PLAYS' || m.code === 'NO_BALANCE') send({ type: 'GET_STATE' });
+          if (state.wdBusy) { state.wdBusy = false; $('confirmWithdrawBtn').disabled = false; $('confirmWithdrawBtn').textContent = 'Withdraw DOGE to MyDoge'; }
+          // Rematch rejected by the server (e.g. low balance): put the Rematch button back to normal
+          if (state.playerRematchClicked && state.currentMatch && !state.inMatch && !state.searching) {
+            resetRematchButton(text);
+            break;
+          }
+          state.searching = false;
+          if (!$('viewQueue').classList.contains('hidden')) setArenaView('viewBetSelect');
+          break;
+        }
+        case 'OPPONENT_LEFT': onOpponentLeft(m); break;
+        case 'SEARCHING': break;
+        case 'SEARCH_CANCELLED': state.searching = false; break;
+        case 'MATCH_FOUND': onMatchFound(m); break;
+        case 'ROUND_RESULT': onRoundResult(m); break;
+        case 'MATCH_ENDED': onMatchEnded(m); break;
+        case 'REMATCH_OFFERED': onRematchOffered(m); break;
+      }
+    }
+
+    function onServerLost() {
+      if (state.searching) {
+        state.searching = false;
+        if (!$('viewQueue').classList.contains('hidden')) setArenaView('viewBetSelect');
+        showToast('Connection lost • matchmaking cancelled');
+      }
+      if (state.inMatch) showDetached();
+    }
+
+    // ---------- Wallet (EIP-1193) on DogeOS Chikyu Testnet ----------
+    function getInjected() {
+      const e = window.ethereum;
+      if (e && Array.isArray(e.providers) && e.providers.length) return e.providers.find(p => p.isMyDoge) || e.providers[0];
+      return e || (window.mydoge && window.mydoge.ethereum) || null;
+    }
+
+    async function ensureChain(eth) {
+      const cur = await eth.request({ method: 'eth_chainId' });
+      if (parseInt(cur, 16) === CONFIG.CHAIN_ID) return true;
+      try {
+        await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CONFIG.CHAIN_ID_HEX }] });
+      } catch (err) {
+        if (err && (err.code === 4902 || err.code === -32603 || /unrecognized|not added|add the/i.test(err.message || ''))) {
+          await eth.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId: CONFIG.CHAIN_ID_HEX,
+              chainName: CONFIG.CHAIN_NAME,
+              nativeCurrency: CONFIG.NATIVE,
+              rpcUrls: [CONFIG.RPC_URL],
+              blockExplorerUrls: [CONFIG.EXPLORER]
+            }]
+          });
+        } else {
+          throw err;
+        }
+      }
+      const after = await eth.request({ method: 'eth_chainId' });
+      return parseInt(after, 16) === CONFIG.CHAIN_ID;
+    }
+
+    // ---------- Wallet balances: $DWIN comes from the server ledger, DOGE from the chain ----------
+    async function refreshBalances() {
+      if (state.authed && !state.inMatch) send({ type: 'GET_STATE' });
+      if (!state.connected || !readProvider) return;
+      try {
+        state.dogeWalletBalance = parseFloat(ethers.formatEther(await readProvider.getBalance(state.walletAddr)));
+        updateBalanceUI();
+      } catch (e) { console.warn('DOGE balance refresh failed', e); }
+    }
+
+    function applyConnectedUI() {
+      $('connectBtn').classList.add('hidden');
+      $('walletCluster').classList.remove('hidden');
+      $('mydogeWalletBar').classList.remove('hidden');
+      $('headerAddr').textContent = shortAddr(state.walletAddr);
+      $('withdrawTargetAddr').textContent = shortAddr(state.walletAddr);
+      $('duelPlayerAddr').textContent = shortAddr(state.walletAddr);
+      updateBalanceUI();
+    }
+
+    // ---------- Sign-in: one free signature proves wallet ownership (no gas), then a session token is reused ----------
+    const SESSION_KEY = 'dogewin_session';
+    const PENDING_KEY = 'dogewin_pending_deposits';
+    function loadSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; } }
+    function saveSession(s) { try { if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+
+    async function authenticate() {
+      if (!state.connected || net.status !== 'connected' || state.authed || state.authBusy) return;
+      state.authBusy = true;
+      setTimeout(() => { state.authBusy = false; }, 30000);
+      try {
+        const saved = loadSession();
+        if (saved && saved.address === state.walletAddr.toLowerCase() && !state.tokenRejected) {
+          state.lastAuthMode = 'token';
+          send({ type: 'AUTH', token: saved.token });
+          return;
+        }
+        if (!state.challenge) { state.authBusy = false; return; }
+        state.lastAuthMode = 'sig';
+        const hex = ethers.hexlify(ethers.toUtf8Bytes(state.challenge));
+        const signature = await state.eth.request({ method: 'personal_sign', params: [hex, state.walletAddr] });
+        send({ type: 'AUTH', signature });
+      } catch (err) {
+        state.authBusy = false;
+        const msg = friendlyTxError(err);
+        showToast(msg === 'Transaction cancelled' ? 'Signature cancelled • sign in to play' : msg);
+      }
+    }
+
+    async function ensureAuth() {
+      if (state.authed) return true;
+      if (!state.connected && !(await connectWallet())) return false;
+      await authenticate();
+      const t0 = Date.now();
+      while (!state.authed && Date.now() - t0 < 30000) {
+        await sleep(150);
+        if (!state.authBusy && Date.now() - t0 > 1500) break;
+      }
+      if (!state.authed) showToast('Sign in required • tap again and sign the free message');
+      return state.authed;
+    }
+
+    async function connectWallet(silent) {
+      if (state.connected) return true;
+      if (!window.ethers) { showToast('Blockchain library failed to load • check your connection and reload'); return false; }
+      const eth = getInjected();
+      if (!eth) {
+        if (!silent) showToast('No wallet found • open this page in your MyDoge / EVM wallet browser');
+        return false;
+      }
+      try {
+        const accounts = await eth.request({ method: silent ? 'eth_accounts' : 'eth_requestAccounts' });
+        if (!accounts || !accounts.length) return false;
+        if (silent) {
+          const cid = await eth.request({ method: 'eth_chainId' });
+          if (parseInt(cid, 16) !== CONFIG.CHAIN_ID) return false;
+        } else if (!(await ensureChain(eth))) {
+          showToast('Please switch your wallet to DogeOS Chikyu Testnet');
+          return false;
+        }
+        state.eth = eth;
+        state.connected = true;
+        state.walletAddr = ethers.getAddress(accounts[0]);
+        try { localStorage.setItem('dogewin_wallet', '1'); } catch (e) {}
+        applyConnectedUI();
+        bindWalletEvents(eth);
+        refreshBalances();
+        authenticate();
+        showToast(silent ? 'Wallet reconnected' : 'Wallet connected • DogeOS Chikyu Testnet');
+        return true;
+      } catch (err) {
+        if (!silent) showToast(friendlyTxError(err));
+        return false;
+      }
+    }
+
+    function bindWalletEvents(eth) {
+      if (state.listenersBound || !eth.on) return;
+      state.listenersBound = true;
+      eth.on('accountsChanged', accs => {
+        if (!accs || !accs.length) { disconnectWallet(); return; }
+        const next = ethers.getAddress(accs[0]);
+        if (next === state.walletAddr) return;
+        state.searching = false;
+        state.walletAddr = next;
+        state.authed = false; state.tokenRejected = false;
+        saveSession(null);
+        applyConnectedUI();
+        if (!state.inMatch) setArenaView('viewBetSelect');
+        try { net.ws.close(); } catch (e) {} // reconnecting gives a fresh login challenge for the new account
+        showToast('Account changed • please sign in again');
+      });
+      eth.on('chainChanged', id => {
+        if (parseInt(id, 16) !== CONFIG.CHAIN_ID) showToast('Wrong network • switch to DogeOS Chikyu Testnet');
+        else { showToast('Network: DogeOS Chikyu Testnet'); refreshBalances(); }
+      });
+    }
+
+    function disconnectWallet() {
+      state.searching = false;
+      state.connected = false; state.authed = false; state.tokenRejected = false;
+      state.walletAddr = '';
+      state.dwinBalance = 0; state.dwinWei = 0n; state.dogeWalletBalance = 0; state.passes = null; state.pendingWithdraw = null;
+      saveSession(null);
+      try { localStorage.removeItem('dogewin_wallet'); } catch (e) {}
+      try { net.ws.close(); } catch (e) {} // drops the authenticated server session
+      $('walletCluster').classList.add('hidden');
+      $('mydogeWalletBar').classList.add('hidden');
+      $('connectBtn').classList.remove('hidden');
+      closeModal('vaultModal');
+      if (!state.inMatch) setArenaView('viewLobbyStart');
+      renderRooms();
+      showToast('Wallet disconnected');
+    }
+
+    $('connectBtn').addEventListener('click', () => connectWallet());
+    $('walletPill').addEventListener('click', () => { openModal('vaultModal'); refreshBalances(); });
+    $('disconnectWalletBtn').addEventListener('click', disconnectWallet);
+
+    // ---------- Vault: Deposit (on-chain, then verified by the server) / Withdraw (server voucher, then on-chain) ----------
+    function openDepositTab() {
+      $('tabDeposit').classList.add('active');
+      $('tabWithdraw').classList.remove('active');
+      $('panelDeposit').classList.remove('hidden');
+      $('panelWithdraw').classList.add('hidden');
+      openModal('vaultModal');
+      refreshBalances();
+    }
+
+    $('quickDepositBtn').addEventListener('click', openDepositTab);
+    $('barDepositBtn').addEventListener('click', openDepositTab);
+    $('tabDeposit').addEventListener('click', () => {
+      $('tabDeposit').classList.add('active'); $('tabWithdraw').classList.remove('active');
+      $('panelDeposit').classList.remove('hidden'); $('panelWithdraw').classList.add('hidden');
+    });
+    $('tabWithdraw').addEventListener('click', () => {
+      $('tabWithdraw').classList.add('active'); $('tabDeposit').classList.remove('active');
+      $('panelWithdraw').classList.remove('hidden'); $('panelDeposit').classList.add('hidden');
+    });
+    document.querySelectorAll('[data-dep]').forEach(btn => {
+      btn.addEventListener('click', () => { $('depositInput').value = btn.getAttribute('data-dep'); });
+    });
+    $('maxWithdrawBtn').addEventListener('click', () => {
+      $('withdrawInput').value = state.pendingWithdraw ? state.pendingWithdraw.amount : ethers.formatEther(state.dwinWei);
+    });
+
+    async function sendVaultTx(data, value) {
+      if (!state.config || !state.config.vault) throw new Error('Server offline • reconnecting...');
+      if (!(await ensureChain(state.eth))) throw new Error('Please switch your wallet to DogeOS Chikyu Testnet');
+      const signer = await new ethers.BrowserProvider(state.eth).getSigner();
+      return signer.sendTransaction({ to: state.config.vault, data, value });
+    }
+
+    // Deposits survive refreshes / app switches: the tx hash is saved before waiting, the server credits idempotently
+    const pendAll = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch (e) { return []; } };
+    const pendSave = list => { try { localStorage.setItem(PENDING_KEY, JSON.stringify(list.slice(-20))); } catch (e) {} };
+    const pendMine = () => pendAll().filter(d => d.address === state.walletAddr.toLowerCase());
+    function pendAdd(hash) {
+      const list = pendAll();
+      if (!list.some(d => d.hash === hash)) { list.push({ hash, address: state.walletAddr.toLowerCase() }); pendSave(list); }
+    }
+    function pendRemove(hash) { pendSave(pendAll().filter(d => d.hash !== hash)); }
+    function retryNextDeposit() {
+      if (!state.authed || state.inMatch) return;
+      const list = pendMine();
+      if (!list.length) return;
+      state.depositCursor = (state.depositCursor + 1) % list.length;
+      send({ type: 'VERIFY_DEPOSIT', txHash: list[state.depositCursor].hash });
+    }
+
+    $('confirmDepositBtn').addEventListener('click', async () => {
+      if (state.txBusy) return;
+      const raw = $('depositInput').value.trim();
+      const amt = parseFloat(raw);
+      if (!/^\d+(\.\d{1,18})?$/.test(raw) || isNaN(amt) || amt < 10) { showToast('Minimum deposit is 10 DOGE'); return; }
+      if (!(await ensureAuth())) return;
+      await refreshBalances();
+      if (amt > state.dogeWalletBalance) { showToast('Insufficient DOGE in your wallet'); return; }
+      const btn = $('confirmDepositBtn'), label = btn.textContent;
+      state.txBusy = true; btn.disabled = true;
+      try {
+        btn.textContent = 'Confirm in wallet...';
+        const tx = await sendVaultTx(vaultIface.encodeFunctionData('deposit'), ethers.parseEther(raw));
+        pendAdd(tx.hash);
+        btn.textContent = 'Confirming on DogeOS...';
+        showToast('Deposit sent • waiting for confirmation');
+        await tx.wait(1);
+        send({ type: 'VERIFY_DEPOSIT', txHash: tx.hash });
+      } catch (err) {
+        showToast(friendlyTxError(err));
+      } finally {
+        btn.disabled = false; btn.textContent = label; state.txBusy = false;
+      }
+    });
+
+    $('claimTxBtn').addEventListener('click', async () => {
+      const hash = $('claimTxInput').value.trim();
+      if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) { showToast('Paste a valid transaction hash (0x + 64 characters)'); return; }
+      if (!(await ensureAuth())) return;
+      pendAdd(hash.toLowerCase());
+      state.manualClaimHash = hash.toLowerCase();
+      send({ type: 'VERIFY_DEPOSIT', txHash: hash.toLowerCase() });
+      showToast('Checking transaction...');
+      $('claimTxInput').value = '';
+    });
+
+    // Withdraw: server debits + signs an EIP-712 voucher; the same voucher is re-served until it is confirmed on-chain
+    $('confirmWithdrawBtn').addEventListener('click', async () => {
+      if (state.wdBusy) return;
+      const raw = $('withdrawInput').value.trim();
+      const amt = parseFloat(raw);
+      if (!state.pendingWithdraw && (!/^\d+(\.\d{1,18})?$/.test(raw) || isNaN(amt) || amt < 10)) { showToast('Minimum withdrawal is 10 $DWIN'); return; }
+      if (!(await ensureAuth())) return;
+      state.wdBusy = true;
+      $('confirmWithdrawBtn').disabled = true;
+      $('confirmWithdrawBtn').textContent = 'Requesting voucher...';
+      if (!send({ type: 'WITHDRAW_REQUEST', amount: raw })) {
+        state.wdBusy = false; $('confirmWithdrawBtn').disabled = false; $('confirmWithdrawBtn').textContent = 'Withdraw DOGE to MyDoge';
+        showToast('Server offline • reconnecting...');
+      }
+    });
+
+    async function executeWithdraw(v) {
+      const btn = $('confirmWithdrawBtn');
+      try {
+        if (v.reused) showToast(`Resuming your pending withdrawal of ${Number(v.amount).toFixed(2)} $DWIN`);
+        btn.textContent = 'Confirm in wallet...';
+        const data = vaultIface.encodeFunctionData('withdraw', [BigInt(v.amountWei), BigInt(v.nonce), v.signature]);
+        const tx = await sendVaultTx(data, 0n);
+        btn.textContent = 'Confirming on DogeOS...';
+        showToast('Withdrawal sent • waiting for confirmation');
+        await tx.wait(1);
+        send({ type: 'WITHDRAW_SYNC' });
+        refreshBalances();
+        closeModal('vaultModal');
+        showToast(`Withdrawn ${Number(v.amount).toFixed(2)} $DWIN → DOGE in your wallet`);
+      } catch (err) {
+        showToast(`${friendlyTxError(err)} • your voucher is saved, tap Withdraw to retry`);
+        send({ type: 'WITHDRAW_SYNC' });
+      } finally {
+        state.wdBusy = false; btn.disabled = false; btn.textContent = 'Withdraw DOGE to MyDoge';
+      }
+    }
+
+    // ---------- Rooms: buy pass / refill, then matchmaking ----------
+    async function onBuyPass(tier) {
+      if (!(await ensureAuth())) return;
+      const cfg = roomCfg(tier);
+      const left = resetLeftMs();
+      if (left !== null && left < 30 * 60 * 1000) {
+        const mins = Math.max(1, Math.ceil(left / 60000));
+        const ok = await askConfirm(`Only ${mins} minute${mins > 1 ? 's' : ''} left until the 00:00 reset. All remaining plays reset to 0 then, so this ${cfg.ticket} $DWIN pass may be mostly wasted. Buy anyway?`, 'Buy Anyway');
+        if (!ok) return;
+      }
+      if (state.dwinBalance < Number(cfg.ticket)) { showToast(`Insufficient $DWIN balance (pass costs ${cfg.ticket} $DWIN)`); openDepositTab(); return; }
+      send({ type: 'BUY_PASS', tier });
+    }
+
+    async function selectRoom(tier) {
+      if (state.searching || state.inMatch) return;
+      if (!(await ensureAuth())) return;
+      const pass = state.passes && state.passes[tier];
+      const cfg = roomCfg(tier);
+      if (!pass || pass.remaining <= 0) { showToast('No plays left in this room • buy a pass first'); return; }
+      if (state.dwinBalance < Number(cfg.bet)) { showToast(`Insufficient $DWIN balance (minimum ${cfg.bet} $DWIN)`); openDepositTab(); return; }
+      state.searching = true;
+      state.selectedBet = Number(cfg.bet);
+      updateTrustBar(state.selectedBet);
+      $('queueBetLabel').textContent = `${cfg.bet} $DWIN`;
+      if (!send({ type: 'FIND_MATCH', tier, clientSeed: state.clientSeed })) {
+        state.searching = false;
+        showToast('Server offline • reconnecting...');
+        connectServer();
+        return;
+      }
+      setArenaView('viewQueue');
+    }
+
+    TIERS.forEach(t => {
+      $('roomBtn' + t).addEventListener('click', () => {
+        const pass = state.passes && state.passes[t];
+        if (pass && pass.remaining > 0) selectRoom(t); else onBuyPass(t);
+      });
+    });
+
+    $('findMatchBtn').addEventListener('click', async () => {
+      if (!(await ensureAuth())) return;
+      send({ type: 'GET_STATE' });
+      renderRooms();
+      setArenaView('viewBetSelect');
+    });
+    $('backToIntroBtn').addEventListener('click', () => setArenaView('viewLobbyStart'));
+    $('cancelQueueBtn').addEventListener('click', () => {
+      send({ type: 'CANCEL_MATCH' });
+      state.searching = false;
+      setArenaView('viewBetSelect');
+    });
+
+    function clearAllTimers() {
+      clearTimeout(state.spinTimer);
+      clearTimeout(state.finalTimer);
+      state.rematchTimers.forEach(t => clearTimeout(t));
+      state.rematchTimers = [];
+    }
+
+    function updateHpDisplay(who, hp) {
+      const valEl = $(who === 'A' ? 'playerHpVal' : 'oppHpVal');
+      const wrapEl = $(who === 'A' ? 'playerHpWrap' : 'oppHpWrap');
+      const barEl = $(who === 'A' ? 'playerHpBar' : 'oppHpBar');
+
+      valEl.textContent = hp;
+      wrapEl.classList.toggle('negative', hp < 0);
+
+      const pct = Math.max(0, (hp / 40) * 100);
+      barEl.style.width = `${pct}%`;
+      barEl.classList.remove('warning', 'critical');
+      if (hp <= 6) barEl.classList.add('critical');
+      else if (hp <= 18) barEl.classList.add('warning');
+    }
+
+    function triggerDamageEffect(who, dmg) {
+      const box = $(who === 'A' ? 'playerBox' : 'oppBox');
+      const floatEl = $(who === 'A' ? 'playerDmgFloat' : 'oppDmgFloat');
+      box.classList.remove('hit');
+      void box.offsetWidth;
+      box.classList.add('hit');
+
+      floatEl.textContent = `-${dmg}`;
+      floatEl.classList.remove('show');
+      void floatEl.offsetWidth;
+      floatEl.classList.add('show');
+    }
+
+    // ---------- Live Duel (driven by server MATCH_FOUND / ROUND_RESULT / MATCH_ENDED) ----------
+    const MIN_SPIN = 520;      // dice always visibly tumble at least this long before landing
+    const HOLD = 650;          // landed result stays readable before the next tumble starts
+    const SYNC_DELAY = 1200;   // every phone lands round N exactly SYNC_DELAY ms after the server produced it
+    const SPIN_LEN = 750;      // tumble length before the shared landing moment
+    const sleepUntil = t => sleep(Math.max(0, t - Date.now()));
+
+    function onMatchFound(m) {
+      clearAllTimers();
+      state.searching = false;
+      const side = m.yourSide === 'B' ? 'B' : 'A';
+      const opp = side === 'A' ? m.playerB : m.playerA;
+      const bet = Number(m.bet);
+      const payout = Number(m.pot); // winner takes 100% of the pot
+
+      state.selectedBet = bet;
+      updateTrustBar(bet);
+      state.inMatch = true;
+      state.playerRematchClicked = false;
+      state.oppRematchRequested = false;
+      state.roundQueue = [];
+      state.draining = false;
+      state.spinning = false;
+      state.animDone = false;
+      state.endPayload = null;
+      state.lastRound = null;
+      state.lastHp = { me: 40, opp: 40 };
+      state.currentMatch = {
+        id: m.matchId, tier: m.tier, bet, payout, side,
+        addrA: m.playerA.address, addrB: m.playerB.address,
+        oppAddr: opp.address,
+        serverHash: m.serverSeedHash, serverSeed: '',
+        clientSeedA: m.playerA.clientSeed, clientSeedB: m.playerB.clientSeed,
+        startTime: performance.now(), detached: false
+      };
+
+      setArenaView('viewDuel');
+      $('resultBanner').classList.add('hidden');
+      $('rematchNotice').classList.add('hidden');
+      $('resultRematchBtn').disabled = false;
+      $('resultRematchBtn').textContent = `Rematch (${bet} $DWIN)`;
+      $('resultFindMatchBtn').textContent = `Find Match (${bet} $DWIN)`;
+      $('duelPlayerAddr').textContent = shortAddr(state.walletAddr);
+      $('duelOppAddr').textContent = shortAddr(opp.address);
+      $('duelPotBadge').textContent = `WIN: ${payout.toFixed(2)} $DWIN`;
+      $('duelHashShort').textContent = `HASH: ${m.serverSeedHash.slice(0, 4)}...${m.serverSeedHash.slice(-4)}`;
+      $('duelRoundText').textContent = 'LOCKED';
+      $('paceLabel').textContent = 'AUTO';
+      $('playerRollNum').textContent = 'YOU: -';
+      $('oppRollNum').textContent = 'OPP: -';
+      $('duelStatusText').textContent = 'Pot locked in escrow • Preparing dice...';
+      $('playerDie').classList.remove('rolling');
+      $('oppDie').classList.remove('rolling');
+      updateHpDisplay('A', 40);
+      updateHpDisplay('B', 40);
+      renderDieFace($('playerDie'), 6, false);
+      renderDieFace($('oppDie'), 6, false);
+      sfx.playTick(520, 0.08, 0.06);
+    }
+
+    function startSpin() {
+      if (state.spinning || state.animDone || !state.inMatch) return;
+      state.spinning = true;
+      state.spinStart = performance.now();
+      const clutch = state.lastHp.me <= 6 || state.lastHp.opp <= 6;
+      $('paceLabel').textContent = clutch ? 'CLUTCH' : 'ROLLING';
+      $('playerRollNum').textContent = 'YOU: ...';
+      $('oppRollNum').textContent = 'OPP: ...';
+      $('playerDie').classList.add('rolling');
+      $('oppDie').classList.add('rolling');
+      $('duelStatusText').textContent = clutch ? `Critical HP (${state.lastHp.me} vs ${state.lastHp.opp}) • Rolling...` : 'Rolling...';
+      sfx.playTick(clutch ? 640 : 480, 0.05, 0.05);
+    }
+
+    function stopSpin() {
+      state.spinning = false;
+      $('playerDie').classList.remove('rolling');
+      $('oppDie').classList.remove('rolling');
+    }
+
+    function onRoundResult(r) {
+      const m = state.currentMatch;
+      if (!m || r.matchId !== m.id) return;
+      // Shared landing moment: server timestamp (if provided) converted to this phone's clock,
+      // otherwise arrival time minus the measured one-way latency.
+      const sentLocal = (typeof r.serverTime === 'number' && net.samples.length) ? r.serverTime - net.offset : Date.now() - net.oneWay;
+      r._landAt = Math.min(sentLocal + SYNC_DELAY, Date.now() + SYNC_DELAY + 1000);
+      state.roundQueue.push(r);
+      drainRounds();
+    }
+
+    async function drainRounds() {
+      if (state.draining) return;
+      const matchRef = state.currentMatch;
+      state.draining = true;
+      while (state.roundQueue.length && state.currentMatch === matchRef) {
+        const r = state.roundQueue.shift();
+        clearTimeout(state.spinTimer);
+        if (!state.spinning) {
+          // Both phones begin tumbling at the same moment, SPIN_LEN before the shared landing time
+          await sleepUntil(r._landAt - SPIN_LEN);
+          if (state.currentMatch !== matchRef) break;
+          startSpin();
+        }
+        await sleepUntil(Math.max(r._landAt, Date.now() + Math.max(0, MIN_SPIN - (performance.now() - state.spinStart))));
+        if (state.currentMatch !== matchRef) break;
+        landRound(r);
+        if (r.ended) {
+          await sleep(650);
+          if (state.currentMatch !== matchRef) break;
+          state.animDone = true;
+          tryFinish();
+          break;
+        }
+        await sleep(HOLD);
+        if (state.currentMatch !== matchRef) break;
+        startSpin();
+      }
+      if (state.currentMatch === matchRef) state.draining = false;
+    }
+
+    function landRound(r) {
+      const m = state.currentMatch;
+      const mine = m.side === 'A';
+      const myRoll = mine ? r.rollA : r.rollB;
+      const oppRoll = mine ? r.rollB : r.rollA;
+      const myHp = mine ? r.hpA : r.hpB;
+      const oppHp = mine ? r.hpB : r.hpA;
+      const clutch = state.lastHp.me <= 6 || state.lastHp.opp <= 6;
+      state.lastHp = { me: myHp, opp: oppHp };
+      state.lastRound = r;
+
+      stopSpin();
+      $('paceLabel').textContent = clutch ? 'CRITICAL' : 'LOCKED';
+      renderDieFace($('playerDie'), myRoll, myRoll > oppRoll);
+      renderDieFace($('oppDie'), oppRoll, oppRoll > myRoll);
+      $('playerRollNum').textContent = `YOU: ${myRoll}`;
+      $('oppRollNum').textContent = `OPP: ${oppRoll}`;
+      updateHpDisplay('A', myHp);
+      updateHpDisplay('B', oppHp);
+      triggerDamageEffect('A', oppRoll);
+      triggerDamageEffect('B', myRoll);
+      sfx.playHit(myRoll >= 5 || oppRoll >= 5);
+
+      if (r.ended && myHp <= 0 && oppHp <= 0) {
+        $('duelStatusText').textContent = `Double Knockout! You (${myHp} HP) vs Opp (${oppHp} HP) → ${myHp > oppHp ? 'You' : 'Opp'} win (less negative)`;
+      } else if (!r.ended && myHp <= 0 && oppHp <= 0) {
+        $('duelStatusText').textContent = `Double Knockout tie at ${myHp} HP! Rolling again to break the tie...`;
+      } else {
+        $('duelStatusText').textContent = `You rolled ${myRoll} (-${myRoll} to Opp) • Opp rolled ${oppRoll} (-${oppRoll} to You)`;
+      }
+    }
+
+    function onMatchEnded(p) {
+      const m = state.currentMatch;
+      if (!m || p.matchId !== m.id) return;
+      state.endPayload = p;
+      tryFinish();
+    }
+
+    function tryFinish() {
+      if (!state.animDone || !state.inMatch) return;
+      if (state.endPayload) { finishMatch(state.endPayload); return; }
+      $('duelStatusText').textContent = 'Settling on DogeOS...';
+      clearTimeout(state.finalTimer);
+      state.finalTimer = setTimeout(() => {
+        const r = state.lastRound, m = state.currentMatch;
+        if (!r || !m || !state.inMatch) return;
+        const aWins = r.hpA > r.hpB;
+        finishMatch({
+          matchId: m.id, synthetic: true, payout: m.payout,
+          winner: aWins ? m.addrA : m.addrB, loser: aWins ? m.addrB : m.addrA,
+          finalHpA: r.hpA, finalHpB: r.hpB, serverSeed: ''
+        });
+      }, 20000);
+    }
+
+    function showDetached() {
+      clearAllTimers();
+      stopSpin();
+      state.inMatch = false;
+      state.draining = false;
+      const m = state.currentMatch;
+      if (m) m.detached = true;
+      const banner = $('resultBanner');
+      banner.classList.remove('hidden', 'win', 'loss');
+      banner.classList.add('neutral');
+      $('resultTitle').textContent = 'CONNECTION LOST';
+      $('resultSub').textContent = 'The server still settles this duel on-chain. Your balance updates once confirmed.';
+      $('rematchNotice').classList.add('hidden');
+      $('resultRematchBtn').disabled = true;
+      $('resultRematchBtn').textContent = 'Rematch unavailable';
+      $('duelStatusText').textContent = 'Reconnecting to server...';
+    }
+
+    function finishMatch(p) {
+      clearTimeout(state.finalTimer);
+      const m = state.currentMatch;
+      state.inMatch = false;
+      const mine = m.side === 'A';
+      const didWin = String(p.winner).toLowerCase() === state.walletAddr.toLowerCase();
+      const myHp = mine ? p.finalHpA : p.finalHpB;
+      const oppHp = mine ? p.finalHpB : p.finalHpA;
+      const sec = ((performance.now() - m.startTime) / 1000).toFixed(1);
+      const payout = Number(p.payout);
+
+      if (didWin) sfx.playWin(); else sfx.playLoss();
+
+      const banner = $('resultBanner');
+      banner.classList.remove('hidden', 'win', 'loss', 'neutral');
+      banner.classList.add(didWin ? 'win' : 'loss');
+      $('resultTitle').textContent = didWin ? `VICTORY • +${payout.toFixed(2)} $DWIN` : `DEFEAT • -${m.bet.toFixed(2)} $DWIN`;
+
+      let sub = (myHp <= 0 && oppHp <= 0)
+        ? `Final HP: You (${myHp}) vs Opp (${oppHp}) • Least negative wins (${sec}s)`
+        : `Settled in ${sec}s • ${p.serverSeed ? 'Server Seed Revealed' : 'Result confirmed'}`;
+      $('resultSub').innerHTML = sub;
+
+      $('duelStatusText').textContent = didWin ? 'Payout credited to your $DWIN balance' : 'Duel settled • $DWIN balance updated';
+
+      m.serverSeed = p.serverSeed || '';
+      if (p.serverSeed) {
+        state.recentMatches.unshift({
+          id: m.id, winnerAddr: shortAddr(p.winner), payout, duration: `${sec}s`,
+          serverSeed: p.serverSeed, serverHash: p.serverSeedHash || m.serverHash,
+          clientSeedA: p.clientSeedA || m.clientSeedA, clientSeedB: p.clientSeedB || m.clientSeedB
+        });
+        if (state.recentMatches.length > 5) state.recentMatches.pop();
+        saveFeed();
+        renderFeed();
+      }
+
+      if (state.pendingState) { applyState(state.pendingState); state.pendingState = null; } else send({ type: 'GET_STATE' });
+      if (m.oppLeft) applyOppLeft();
+    }
+
+    function showRematchNotice(text, styleClass = '') {
+      const el = $('rematchNotice');
+      el.textContent = text;
+      el.className = 'rematch-notice' + (styleClass ? ` ${styleClass}` : '');
+      el.classList.remove('hidden');
+    }
+
+    function resetRematchButton(reason) {
+      const m = state.currentMatch;
+      if (!m || m.oppLeft) return;
+      state.rematchTimers.forEach(t => clearTimeout(t));
+      state.rematchTimers = [];
+      state.playerRematchClicked = false;
+      $('resultRematchBtn').disabled = false;
+      $('resultRematchBtn').textContent = state.oppRematchRequested ? `Accept Rematch (${m.bet} $DWIN)` : `Rematch (${m.bet} $DWIN)`;
+      if (reason) showRematchNotice(reason, 'left');
+    }
+
+    function applyOppLeft() {
+      state.rematchTimers.forEach(t => clearTimeout(t));
+      state.rematchTimers = [];
+      state.playerRematchClicked = false;
+      state.oppRematchRequested = false;
+      showRematchNotice('Opponent left the table', 'left');
+      $('resultRematchBtn').disabled = true;
+      $('resultRematchBtn').textContent = 'Opponent left';
+    }
+
+    function onOpponentLeft(msg) {
+      const m = state.currentMatch;
+      if (!m || msg.matchId !== m.id || m.detached) return;
+      m.oppLeft = true;
+      // If the final dice are still animating, the notice is applied right after the result banner appears
+      if (!state.inMatch) applyOppLeft();
+    }
+
+    function onRematchOffered(m) {
+      const cur = state.currentMatch;
+      if (!cur || m.matchId !== cur.id || state.inMatch || cur.detached) return;
+      state.oppRematchRequested = true;
+      if (!state.playerRematchClicked) {
+        showRematchNotice('Opponent is requesting a Rematch!', 'urgent');
+        $('resultRematchBtn').textContent = `Accept Rematch (${cur.bet} $DWIN)`;
+      }
+    }
+
+    // Rematch: both players send REMATCH_REQUEST; the server starts the new duel once both accepted
+    $('resultRematchBtn').addEventListener('click', async () => {
+      const m = state.currentMatch;
+      if (!m || state.inMatch || m.detached || m.oppLeft) return;
+      if (state.dwinBalance < m.bet) {
+        showToast(`Insufficient $DWIN balance for ${m.bet} $DWIN rematch`);
+        openDepositTab();
+        return;
+      }
+      if (!send({ type: 'REMATCH_REQUEST', matchId: m.id, address: state.walletAddr })) {
+        showToast('Server offline • reconnecting...');
+        return;
+      }
+      state.playerRematchClicked = true;
+      $('resultRematchBtn').disabled = true;
+      $('resultRematchBtn').textContent = 'Waiting for opponent...';
+      showRematchNotice(state.oppRematchRequested ? 'Starting rematch...' : 'Rematch request sent to opponent...', 'urgent');
+
+      const t = setTimeout(() => {
+        if (state.inMatch || state.currentMatch !== m || !state.playerRematchClicked) return;
+        state.playerRematchClicked = false;
+        showRematchNotice('Opponent has not responded to the rematch', 'left');
+        $('resultRematchBtn').disabled = false;
+        $('resultRematchBtn').textContent = `Rematch (${m.bet} $DWIN)`;
+      }, 20000);
+      state.rematchTimers.push(t);
+    });
+
+    // Find Match again with the same bet (new opponent, no need to go back)
+    $('resultFindMatchBtn').addEventListener('click', () => {
+      const m = state.currentMatch;
+      if (!m || state.inMatch) return;
+      clearAllTimers();
+      state.playerRematchClicked = false;
+      selectRoom(m.tier);
+    });
+
+    $('resultBackBtn').addEventListener('click', () => {
+      clearAllTimers();
+      state.playerRematchClicked = false;
+      state.inMatch = false;
+      state.searching = false;
+      renderRooms();
+      send({ type: 'GET_STATE' });
+      setArenaView('viewBetSelect');
+    });
+
+    // ---------- Provably Fair Modal & Live Feed ----------
+    function loadMatchIntoVerifier(matchObj) {
+      state.verifyTarget = matchObj || null;
+      $('clientSeedInput').value = state.clientSeed;
+      $('verifyServerSeed').value = matchObj ? matchObj.serverSeed : '';
+      $('verifyServerHash').textContent = matchObj ? matchObj.serverHash : 'Complete a duel or select [Verify] to inspect hash';
+      $('verifyClientSeeds').value = matchObj ? `${matchObj.clientSeedA} : ${matchObj.clientSeedB}` : `${state.clientSeed} : (opponent_seed)`;
+      $('verifyResultBox').classList.add('hidden');
+      openModal('pfModal');
+    }
+
+    $('openPfBtn').addEventListener('click', () => loadMatchIntoVerifier(state.currentMatch));
+    $('footerPfBtn').addEventListener('click', () => loadMatchIntoVerifier(state.currentMatch));
+
+    $('randomizeSeedBtn').addEventListener('click', () => {
+      state.clientSeed = randomHex(8);
+      $('clientSeedInput').value = state.clientSeed;
+      showToast('Client seed updated');
+    });
+
+    $('clientSeedInput').addEventListener('change', (e) => {
+      const val = e.target.value.trim();
+      if (val) state.clientSeed = val;
+    });
+
+    $('runVerifyBtn').addEventListener('click', async () => {
+      const sSeed = $('verifyServerSeed').value.trim();
+      const cSeeds = $('verifyClientSeeds').value.split(':').map(s => s.trim());
+      if (!sSeed || cSeeds.length < 2) {
+        showToast('Select a completed match to verify');
+        return;
+      }
+      const computedHash = await sha256Hex(sSeed);
+      $('verifyServerHash').textContent = computedHash;
+
+      const seq = await computeMatchSequence(sSeed, cSeeds[0], cSeeds[1]);
+      const out = $('verifyResultBox');
+      out.classList.remove('hidden');
+      const committed = state.verifyTarget && state.verifyTarget.serverHash;
+      const hashLine = committed
+        ? (committed === computedHash ? '✓ Server seed matches the hash committed before the duel' : '✗ HASH MISMATCH with the committed server seed hash')
+        : 'Server seed hash computed';
+      const lines = seq.rounds.map(r => {
+        const tag = r.resolvedByOverkill ? ' [Overkill Tie-Break]' : (r.tie ? ' [Tie → extra round]' : '');
+        return `R${r.round}: A [${r.rollA}] vs B [${r.rollB}] → HP ${r.hpA} : ${r.hpB}${tag}`;
+      });
+      out.innerHTML = `<strong>${hashLine}</strong><br/><strong>✓ SHA-256 Verified (${seq.rounds.length} rounds) • Winner: Player ${seq.winner}</strong><br/>` + lines.join('<br/>');
+    });
+
+    function saveFeed() { try { localStorage.setItem('dogewin_feed', JSON.stringify(state.recentMatches)); } catch (e) {} }
+    function loadFeed() {
+      try {
+        const raw = localStorage.getItem('dogewin_feed');
+        if (raw) state.recentMatches = JSON.parse(raw).slice(0, 5);
+      } catch (e) { state.recentMatches = []; }
+    }
+
+    function renderFeed() {
+      const list = $('feedList');
+      list.innerHTML = '';
+      if (!state.recentMatches.length) {
+        list.innerHTML = '<div class="feed-empty">No duels yet • your verified duels will appear here</div>';
+        return;
+      }
+      state.recentMatches.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'feed-item';
+        row.innerHTML = `
+          <div class="feed-info">
+            <span class="feed-winner mono">${esc(item.winnerAddr)}</span>
+            <span>won</span>
+            <span class="feed-amount mono">+${Number(item.payout).toFixed(2)} $DWIN</span>
+            <span>(${esc(item.duration)})</span>
+          </div>
+          <button class="verify-btn mono" data-verify-idx="${index}">[Verify]</button>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('[data-verify-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-verify-idx'), 10);
+          loadMatchIntoVerifier(state.recentMatches[idx]);
+        });
+      });
+    }
+
+    // ---------- Modal & Sound Event Wiring ----------
+    $('openTermsBtn').addEventListener('click', () => openModal('termsModal'));
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    $('soundToggle').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      $('soundOnIcon').classList.toggle('hidden', !sfx.enabled);
+      $('soundOffIcon').classList.toggle('hidden', sfx.enabled);
+      showToast(sfx.enabled ? 'Sound effects enabled' : 'Sound effects muted');
+    });
+
+    // Initialize
+    loadFeed();
+    renderFeed();
+    updateTrustBar(2);
+    renderRooms();
+    renderCountdown();
+    if (typeof ethers === 'undefined') showToast('Blockchain library failed to load • check your connection and reload');
+    connectServer();
+    setInterval(refreshBalances, 15000);
+    setInterval(retryNextDeposit, 20000); // auto-retry unverified deposits saved in localStorage
+    try { if (localStorage.getItem('dogewin_wallet') === '1') connectWallet(true); } catch (e) {}
+  </script>
+
+  <script>
+    // UI-only: saat dadu dikocok, mata dadu 1-6 berganti acak dengan cepat & serempak (logika game tidak diubah)
+    (function () {
+      var PATTERNS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+      var dice = [document.getElementById('playerDie'), document.getElementById('oppDie')];
+      var duel = document.getElementById('viewDuel');
+      var timer = null, last = [0, 0];
+      function face(el, v) {
+        el.innerHTML = '';
+        if (el.classList.contains('winner-die')) el.classList.remove('winner-die');
+        for (var i = 0; i < 9; i++) {
+          var pip = document.createElement('span');
+          pip.className = 'pip' + (PATTERNS[v].indexOf(i) > -1 ? ' on' : '');
+          el.appendChild(pip);
+        }
+      }
+      function pick(i) { var v; do { v = 1 + Math.floor(Math.random() * 6); } while (v === last[i]); last[i] = v; return v; }
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      function tick() {
+        if (duel.classList.contains('hidden')) { stop(); return; }
+        for (var i = 0; i < dice.length; i++) face(dice[i], pick(i));
+      }
+      function sync() {
+        var rolling = dice[0].classList.contains('rolling') && dice[1].classList.contains('rolling');
+        if (rolling && !timer) { tick(); timer = setInterval(tick, 70); }
+        else if (!rolling) stop();
+      }
+      var mo = new MutationObserver(sync);
+      dice.forEach(function (d) { mo.observe(d, { attributes: true, attributeFilter: ['class'] }); });
+    })();
+  </script>
+</body>
+</html>
